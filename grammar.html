@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国語文法講座</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f5d9b">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9;--card:#fff;--ink:#1f2a37;--sub:#6b7280;--line:#e1e6ee;
+  --accent:#2f5d9b;--accent2:#a8711a;--bad:#b91c1c;--good:#15803d;--soft:#eef3fa;
+  --t1:#d9363e;--t2:#d97706;--t3:#2f9e44;--t4:#1971c2;--t5:#868e96;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#13161c;--card:#1d2129;--ink:#eceff3;--sub:#9aa3ae;--line:#2c323c;--accent:#7fb0f0;--accent2:#f2c14e;--soft:#1f2836;--bad:#f87171;--good:#4ade80;
+  --t1:#ff6b6b;--t2:#ffa94d;--t3:#69db7c;--t4:#74c0fc;--t5:#adb5bd}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.zh{font-family:"Noto Sans SC","Noto Sans JP",sans-serif}
+body.trad .zh{font-family:"Noto Sans TC","Noto Sans JP",sans-serif}
+.py{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hwrap{max-width:720px;margin:0 auto;padding:12px 16px 0}
+h1{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h1 .zh{color:var(--accent);font-size:20px;font-weight:700}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:1;min-width:64px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:10px 6px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--accent);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px 16px 180px}
+.panel{display:none}.panel.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.sm{font-size:13px;color:var(--sub);display:block;margin-bottom:6px}
+select,input[type=text]{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.btn{font:inherit;font-size:15px;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.btn{color:#10233f}}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.full{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--sub)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);color:var(--sub);font:inherit;font-size:14px;padding:10px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.gap{height:12px}
+/* flashcard */
+.fc{min-height:300px;padding-top:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;user-select:none}
+.fc .big{font-size:60px;line-height:1.3;font-weight:500}
+.fc .bigja{font-size:28px;font-weight:700}
+.fc .pyl{font-size:22px;margin-top:6px;letter-spacing:.02em}
+.fc .alt{font-size:15px;color:var(--sub);margin-top:4px}
+.fc .mean{font-size:22px;margin-top:8px;font-weight:500}
+.fc .hint{font-size:13px;color:var(--sub);margin-top:18px}
+.fc .cat{position:absolute;top:12px;left:14px;font-size:12px;color:var(--sub)}
+.fc .prog{position:absolute;top:12px;right:14px;font-size:12px;color:var(--sub)}
+.spkbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:0 0 16px;border:2px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 10%,var(--card));color:var(--ink);border-radius:14px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;user-select:none;touch-action:manipulation}
+.spkbig span{font-size:24px}
+.spkbig:active{transform:scale(.98)}
+.spk{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;margin-top:12px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate button{border:0;border-radius:10px;padding:12px 4px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#fff}
+.rate small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.r0{background:#b91c1c}.r1{background:#c2410c}.r2{background:#15803d}.r3{background:#0f766e}
+/* example */
+.ex{margin-top:16px;padding:12px 14px;background:var(--soft);border-radius:12px;text-align:left;width:100%}
+.ex .s{font-size:21px;line-height:1.6}
+.ex .r{font-size:14px;line-height:1.6}
+.ex .j{font-size:14px;margin-top:2px}
+mark{background:none;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent)}
+.ex .r mark{color:inherit;border-color:var(--accent2)}
+.blank{color:var(--accent);font-weight:700}
+/* quiz */
+.qq{text-align:center;padding:22px 8px}
+.qq .big{font-size:52px;font-weight:500;line-height:1.3}
+.qq .bigja{font-size:26px;font-weight:700}
+.qq .bigpy{font-size:30px;font-weight:600}
+.sent{font-size:26px;line-height:1.6}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:14px;font:inherit;font-size:17px;cursor:pointer}
+.opt.zh{font-size:24px}
+.opt.pyo{font-size:22px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.opt.sent2{font-size:15px}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.opt.ng{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt .r{display:block;font-size:13px;color:var(--sub);font-family:"Noto Sans JP",sans-serif;margin-top:2px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* list */
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.wl .t{font-size:22px;min-width:84px}
+.wl .m{flex:1;font-size:14px;min-width:0}
+.wl .m small{display:block;font-size:13px}
+.wl small.exl{color:var(--sub);font-size:14px;margin-top:2px;cursor:pointer}
+.dots{display:flex;gap:2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--accent2)}
+.ib{border:0;background:none;font-size:18px;cursor:pointer;padding:6px;color:var(--ink)}
+.empty{color:var(--sub);text-align:center;padding:30px 10px}
+.note{font-size:13px;color:var(--sub);line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+#ttsBox{display:none;position:fixed;left:12px;right:12px;top:10px;max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:10}
+#ttsBox.on{display:block}
+#ttsBox a{display:block;color:var(--accent);font-weight:700;margin-top:4px}
+#ttsBox .ib{position:absolute;top:4px;right:6px;font-size:14px}
+textarea{width:100%;min-height:90px;font:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{color:#10233f}}
+/* パートナー（思琪） */
+.pal{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.pal .mav{width:60px;height:60px;border-radius:50%;flex:none;border:2px solid var(--accent);background:#e6edf6;overflow:hidden;cursor:pointer}
+.pal.home{align-items:center;margin-bottom:14px}
+.pal.home .mav{width:112px;height:130px;border-radius:14px;border:0}
+.bub{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;flex:1;min-height:52px}
+.bub:before{content:'';position:absolute;left:-7px;top:18px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.pal.home .bub:before{top:calc(50% - 6px)}
+.bname{font-size:11px;color:var(--accent);font-weight:700}
+.bzh{font-size:18px;font-weight:500;cursor:pointer;line-height:1.5}
+.bpy{font-size:13px;color:var(--accent2)}
+.bja{font-size:13px;color:var(--sub);line-height:1.6;margin-top:2px}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
+@keyframes sad{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(5deg)}}
+@keyframes pop{0%{transform:scale(.95);opacity:.6}100%{transform:scale(1);opacity:1}}
+.hop{animation:hop .6s}.sad{animation:sad .6s}.pop{animation:pop .25s}
+.msv{width:100%;height:100%;display:block}
+.msv .p{transition:opacity .15s,transform .25s;transform-box:fill-box;transform-origin:center}
+.msv .hb{transform-box:view-box;transform-origin:80px 40px;animation:mhs 4s ease-in-out .35s infinite}
+.msv .hd{transform-box:view-box;transform-origin:80px 124px;animation:msw 4s ease-in-out infinite}
+.msv .bd{transform-box:view-box;transform-origin:80px 180px;animation:mbr 3.2s ease-in-out infinite}
+.msv .pt{transform-box:view-box;transform-origin:97px 106px;animation:mpt 4s ease-in-out .5s infinite}
+@keyframes msw{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes mhs{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+@keyframes mbr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes mpt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.msv .hb,.msv .hd,.msv .bd,.msv .pt{animation:none}}
+.msv .hapL,.msv .hapR,.msv .mOpen,.msv .mO,.msv .mSad,.msv .mPout,.msv .mTalk,.msv .tears{opacity:0}
+.msv .blush{opacity:.45}
+.ex-smile .eyeL,.ex-smile .eyeR,.ex-smile .mSmile{opacity:0}.ex-smile .hapL,.ex-smile .hapR,.ex-smile .mOpen{opacity:1}
+.ex-surprise .eyeL,.ex-surprise .eyeR{transform:scale(1.22)}.ex-surprise .brL,.ex-surprise .brR{transform:translateY(-3px)}.ex-surprise .mSmile{opacity:0}.ex-surprise .mO{opacity:1}
+.ex-sad .brL{transform:rotate(-14deg) translateY(1px)}.ex-sad .brR{transform:rotate(14deg) translateY(1px)}.ex-sad .mSmile{opacity:0}.ex-sad .mSad,.ex-sad .tears{opacity:1}.ex-sad .eyeL,.ex-sad .eyeR{transform:translateY(1.2px)}
+.ex-pout .brL{transform:rotate(14deg) translateY(1.5px)}.ex-pout .brR{transform:rotate(-14deg) translateY(1.5px)}.ex-pout .eyeL,.ex-pout .eyeR{transform:scaleY(.72)}.ex-pout .mSmile{opacity:0}.ex-pout .mPout{opacity:1}.ex-pout .blush{opacity:.85}
+.ex-wink .eyeR{opacity:0}.ex-wink .hapR{opacity:1}
+.ex-shy .blush{opacity:1;transform:scale(1.25)}.ex-shy .eyeL,.ex-shy .eyeR{transform:translate(-1.5px,1.5px)}
+.msv.blink .eyeL,.msv.blink .eyeR{transform:scaleY(.1)!important}
+.msv.mo .mTalk{opacity:1!important}.msv.mo .mSmile,.msv.mo .mOpen,.msv.mo .mO,.msv.mo .mSad,.msv.mo .mPout{opacity:0!important}
+
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.seg.mini button{padding:6px 10px;font-size:12px}
+select.mini{width:auto;padding:6px 8px;font-size:12px}
+.lcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--ink);text-decoration:none}
+.lcard .ln{width:34px;height:34px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;color:var(--accent)}
+.lcard.done .ln{background:var(--good);color:#fff}
+.lcard.next{border:2px solid var(--accent)}
+.lcard .lt{flex:1;min-width:0}.lcard .lt b{display:block;font-size:15px}.lcard .lt small{color:var(--sub);font-size:12px}
+.lcard .la{color:var(--sub);font-size:22px}
+.lh{font-size:21px;margin:4px 0 14px}
+.badge{font-size:12px;background:var(--good);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
+.sec{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:.05em}
+.pt{margin:0 0 10px;line-height:1.85;font-size:15px}.pt:last-child{margin-bottom:0}
+.hz{font-size:1.12em;color:var(--accent);cursor:pointer;padding:0 1px}
+.ip{font-size:.85em;margin:0 3px 0 1px}
+.formula{background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 16px;margin:0 0 14px;font-weight:700;font-size:15px;line-height:1.7;text-align:center}
+.exi{position:relative;padding:10px 40px 10px 0;border-bottom:1px solid var(--line);cursor:pointer}.exi:last-child{border-bottom:0}
+.exs{font-size:22px;line-height:1.5}.exp{font-size:15px}.exj{font-size:14px;color:var(--sub)}
+.exsp{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px}
+.tip{border-left:4px solid var(--accent2)}
+.tip .sec{color:var(--accent2)}
+.qz{padding:12px 0;border-top:1px solid var(--line)}.qz:first-of-type{border-top:0}
+.qh{font-weight:700;margin-bottom:10px;line-height:1.7}
+.qo{display:grid;gap:8px}
+.qo .opt{padding:12px 14px;font-size:16px}.qo .opt.zh{font-size:20px}
+.opt:disabled{cursor:default}
+.qx{margin-top:8px;font-size:14px;line-height:1.7}
+.good{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.ans{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ans.ok{border-color:var(--good);border-style:solid}.ans.ng{border-color:var(--bad);border-style:solid}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.tok{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:20px;cursor:pointer}
+.clear{text-align:center;font-size:18px;font-weight:700;border:2px solid var(--good)}
+.parth{font-size:13px;font-weight:700;color:var(--accent2);margin:16px 4px 8px}
+.gtabs{display:flex;gap:6px;margin:0 0 14px}
+.gtabs a{flex:1;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--sub);text-decoration:none;font-size:14px;font-weight:700}
+.gtabs a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.gtabs a.on{color:#10233f}}
+.cpbar{margin:0 0 14px}
+.cpq{font-size:20px;font-weight:700;margin:8px 0 12px;line-height:1.6}
+.cphint{font-size:17px;margin-top:6px}
+.pool .tok{font-size:20px}
+.exrow.now{border:2px solid var(--accent2)}
+.parth a{font-weight:400;font-size:12px;margin-left:6px}
+.bkbox summary{cursor:pointer;font-weight:700;font-size:14px}
+.bkbox textarea{width:100%;min-height:80px}
+.nextL{display:block;text-align:center;text-decoration:none;margin-top:4px}
+main a{color:var(--accent)}
+.appsw{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1><span class="zh" id="logo">语法</span> 中国語文法講座<a class="appsw" href="vocab.html">単語 ›</a></h1>
+  <div class="tools">
+    <div class="seg mini" id="scrSeg"><button data-s="s">簡体字</button><button data-s="t">繁體字</button></div>
+    <div class="seg mini" id="pySeg"><button data-v="1">ピンインあり</button><button data-v="0">なし</button></div>
+    <select id="voiceSel" class="mini"><option value="zh-CN">音声：大陸</option><option value="zh-TW">音声：台湾</option></select>
+  </div>
+</div></header>
+<main>
+<nav class="gtabs" id="gtabs"><a href="#home" data-t="home">課の一覧</a><a href="#examples" data-t="examples">例文一覧</a><a href="#compose" data-t="compose">作文</a></nav>
+<section id="v-cp" style="display:none"><div class="pal" id="pal-c" style="display:none"><div class="mav" role="img" aria-label="思琪"></div><div class="bub"><div class="bname">思琪先生（スーチー）</div><div class="bzh zh"></div><div class="bpy py"></div><div class="bja"></div></div></div><div id="cpArea"></div></section>
+<section id="v-ex" style="display:none">
+  <div class="box">
+    <input type="text" id="exQ" placeholder="検索（漢字・ピンイン・日本語）">
+    <div style="height:10px"></div>
+    <select id="exL"></select>
+    <div style="height:10px"></div>
+    <div class="row"><button class="btn" id="playAll" style="flex:1">▶ 表示中の例文を順に再生</button><button class="btn ghost" id="stopAll" style="flex:none">■ 停止</button></div>
+    <p class="note" id="exCount" style="margin:8px 0 0"></p>
+  </div>
+  <div id="exList"></div>
+</section>
+<section id="v-home">
+  <div class="pal home" id="pal-h" style="display:none"><div class="mav" role="img" aria-label="思琪"></div><div class="bub"><div class="bname">思琪先生（スーチー）</div><div class="bzh zh"></div><div class="bpy py"></div><div class="bja"></div></div></div>
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><b id="progTxt"></b><span class="note" id="totTxt"></span></div>
+    <div class="bar" style="margin:10px 0 0"><i id="progBar" style="width:0"></i></div>
+  </div>
+  <div id="lessonList"></div>
+  <p class="note">例文や<span class="zh">中文</span>の部分をタップすると読み上げます。単語は<a href="vocab.html">中国語単語トレーナー</a>で練習できます。</p>
+  <details class="box bkbox"><summary>バックアップ（進捗の移行用）</summary>
+    <p class="note">完了した課・作文の記録・表示設定を文字データとしてコピーし、別のブラウザやアプリで貼り付けて復元できます。</p>
+    <div class="row"><button class="btn ghost" id="gExp" style="flex:1">コピー</button><button class="btn ghost" id="gImp" style="flex:1">貼り付けて復元</button></div>
+    <div style="height:10px"></div><textarea id="gBk" placeholder="ここに表示／貼り付け"></textarea>
+  </details>
+</section>
+<section id="v-lesson" style="display:none">
+  <button class="btn ghost" id="backBtn" style="margin-bottom:12px">← 課の一覧</button>
+  <div class="pal" id="pal-l" style="display:none"><div class="mav" role="img" aria-label="思琪"></div><div class="bub"><div class="bname">思琪先生（スーチー）</div><div class="bzh zh"></div><div class="bpy py"></div><div class="bja"></div></div></div>
+  <div id="lessonBody"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<div id="ttsBox"></div>
+
+<script>
+const LESSONS=[
+{id:'l1',title:'発音と声調のきほん',sub:'4つの声調と軽声',
+ points:['中国語は1つの漢字＝1音節。音節ごとに「音の高さの動き」＝<b>声調</b>があり、声調が違うと意味が変わります。',
+  '<b>1声</b> ā：高く平ら／<b>2声</b> á：低→高に上がる（「えぇ？」）／<b>3声</b> ǎ：低く抑える／<b>4声</b> à：高→低に一気に下がる（「あーあ」）／<b>軽声</b> a：短く軽く添える。',
+  'ピンインは発音をアルファベットで書いたもの。声調記号は母音の上につけます。このページでは声調ごとに色分けしています。'],
+ formula:'mā（1声）　má（2声）　mǎ（3声）　mà（4声）　ma（軽声）',
+ ex:[{s:'妈',t:'媽',p:'ma1',j:'お母さん'},{s:'麻',t:'麻',p:'ma2',j:'麻・しびれる'},{s:'马',t:'馬',p:'ma3',j:'馬'},{s:'骂',t:'罵',p:'ma4',j:'叱る'},{s:'吗',t:'嗎',p:'ma5',j:'〜か？（疑問）'}],
+ tips:['<b>3声が2つ続くと、前の3声は2声で読みます。</b>{你好|你好|ni3 hao3} は実際には「ní hǎo」。表記は変えないのが普通です。',
+  '{不|不|bu4} は後ろが4声のとき2声になります：{不是|不是|bu2 shi4}。{一|一|yi1} も後ろの声調で変わります：{一个|一個|yi2 ge4}・{一起|一起|yi4 qi3}。',
+  'まずは🔊で5つの「ma」を聞き比べて、声の高さの動きをまねしてみましょう。'],
+ quiz:[{type:'mc',q:'「mǎ（馬）」は何声？',opts:['1声','2声','3声','4声'],a:2,exp:'ǎ のように谷の形の記号は3声です。'},
+  {type:'mc',q:'{你好|你好|ni3 hao3} は実際にはどう読む？',opts:['nǐ hǎo','ní hǎo','nī hāo','nì hào'],a:1,exp:'3声＋3声は、前が2声になります。'},
+  {type:'mc',q:'{不是|不是} の「不」は何声で読む？',opts:['1声','2声','3声','4声'],a:1,exp:'後ろの「是 shì」が4声なので、「不」は2声 bú になります。'}]},
+{id:'l2',title:'語順は「主語＋動詞＋目的語」',sub:'SVOと「是」の文',
+ points:['中国語の基本語順は<b>主語＋動詞＋目的語</b>。英語と同じで、日本語（〜を〜する）とは動詞と目的語が逆です。',
+  '動詞は<b>活用しません</b>。人称（私・彼）や時制（現在・過去）で形が変わらないので、覚えるのは語順が中心です。',
+  '「AはBです」は <b>A＋{是|是|shi4}＋B</b>。'],
+ formula:'主語 ＋ 動詞 ＋ 目的語　／　A ＋ 是 ＋ B',
+ ex:[{s:'我喝咖啡。',t:'我喝咖啡。',p:'wo3 he1 ka1 fei1.',j:'私はコーヒーを飲みます。'},
+  {s:'他学习中文。',t:'他學習中文。',p:'ta1 xue2 xi2 zhong1 wen2.',j:'彼は中国語を勉強します。'},
+  {s:'我是日本人。',t:'我是日本人。',p:'wo3 shi4 ri4 ben3 ren2.',j:'私は日本人です。'},
+  {s:'她是老师。',t:'她是老師。',p:'ta1 shi4 lao3 shi1.',j:'彼女は先生です。'}],
+ tips:['日本語の感覚で「我咖啡喝」と言わないように。<b>動詞が先、目的語が後</b>です。','「は」「を」のような助詞はありません。語順そのものが意味を決めます。'],
+ quiz:[{type:'order',tk:[['我','我'],['吃','吃'],['饺子','餃子']],j:'私はギョーザを食べます。'},
+  {type:'mc',q:'「私は学生です」はどれ？',opts:[['我是学生。','我是學生。'],['我学生是。','我學生是。'],['是我学生。','是我學生。'],['学生我是。','學生我是。']],a:0,exp:'A＋是＋B の語順です。'},
+  {type:'order',tk:[['他','他'],['是','是'],['我的','我的'],['朋友','朋友']],j:'彼は私の友達です。'}]},
+{id:'l3',title:'否定の「不」と「没」',sub:'しない／しなかった',
+ points:['<b>{不|不|bu4}＋動詞</b>：現在・未来・習慣・意志の否定（〜しない）。「是」「在」の否定も「不」。',
+  '<b>{没|沒|mei2}＋動詞</b>：過去の否定（〜しなかった・まだ〜していない）。',
+  '「ある・持っている」の{有|有|you3}だけは<b>必ず{没有|沒有|mei2 you3}</b>。「不有」とは言いません。'],
+ formula:'不 ＋ 動詞（しない）　／　没 ＋ 動詞（しなかった）　／　没有（ない）',
+ ex:[{s:'我不喝酒。',t:'我不喝酒。',p:'wo3 bu4 he1 jiu3.',j:'私はお酒を飲みません。'},
+  {s:'他不是中国人。',t:'他不是中國人。',p:'ta1 bu2 shi4 zhong1 guo2 ren2.',j:'彼は中国人ではありません。'},
+  {s:'我昨天没去。',t:'我昨天沒去。',p:'wo3 zuo2 tian1 mei2 qu4.',j:'昨日は行きませんでした。'},
+  {s:'我没有钱。',t:'我沒有錢。',p:'wo3 mei2 you3 qian2.',j:'お金がありません。'}],
+ tips:['迷ったら「意志・習慣なら不、過去の事実なら没」。','「不」は4声の前で2声（bú）になるのを忘れずに。'],
+ quiz:[{type:'mc',q:'「お金がありません」我＿＿钱。',opts:[['不有','不有'],['没有','沒有'],['不是','不是'],['没是','沒是']],a:1,exp:'「有」の否定は必ず「没有」です。'},
+  {type:'mc',q:'「昨日は行きませんでした」我昨天＿＿去。',opts:[['不','不'],['没','沒']],a:1,exp:'過去の事実の否定なので「没」。'},
+  {type:'mc',q:'「私はタバコを吸いません（習慣）」我＿＿抽烟。',opts:[['不','不'],['没','沒']],a:0,exp:'習慣・意志の否定は「不」。'}]},
+{id:'l4',title:'疑問文',sub:'「吗」と疑問詞',
+ points:['ふつうの文の最後に<b>{吗|嗎|ma5}</b>をつけるだけで「〜ですか？」になります。',
+  '「何・誰・どこ」などの<b>疑問詞は、答えが入る位置にそのまま置きます</b>。語順を入れかえる必要はありません。',
+  '疑問詞を使った文には<b>「吗」をつけません</b>。'],
+ formula:'文 ＋ 吗？　／　疑問詞は答えの位置に（吗なし）',
+ ex:[{s:'你是学生吗？',t:'你是學生嗎？',p:'ni3 shi4 xue2 sheng1 ma5?',j:'あなたは学生ですか。'},
+  {s:'你喝咖啡吗？',t:'你喝咖啡嗎？',p:'ni3 he1 ka1 fei1 ma5?',j:'コーヒーを飲みますか。'},
+  {s:'你喝什么？',t:'你喝什麼？',p:'ni3 he1 shen2 me5?',j:'何を飲みますか。'},
+  {s:'他是谁？',t:'他是誰？',p:'ta1 shi4 shei2?',j:'彼は誰ですか。'},
+  {s:'你去哪里？',t:'你去哪裡？',p:'ni3 qu4 na3 li3?',j:'どこへ行きますか。'}],
+ tips:['「你喝咖啡。」の「咖啡」を「什么」に置きかえると「你喝什么？」。この置きかえの感覚がコツです。','「你去哪里吗？」は×。疑問詞と吗は一緒に使いません。'],
+ quiz:[{type:'mc',q:'正しい文はどれ？（どこへ行きますか）',opts:[['你去哪里？','你去哪裡？'],['你去哪里吗？','你去哪裡嗎？'],['哪里你去？','哪裡你去？'],['你哪里去吗？','你哪裡去嗎？']],a:0,exp:'疑問詞は答えの位置に置き、吗はつけません。'},
+  {type:'order',tk:[['你','你'],['叫','叫'],['什么','什麼'],['名字','名字']],j:'お名前は何ですか。'},
+  {type:'order',tk:[['你','你'],['是','是'],['老师','老師'],['吗','嗎']],j:'あなたは先生ですか。'}]},
+{id:'l5',title:'形容詞の文',sub:'「很」をつける',
+ points:['「〜は寒い」のように形容詞が述語になるとき、<b>「是」は使いません</b>。',
+  '肯定文では形容詞の前に<b>{很|很|hen3}</b>をつけるのが普通です。「とても」の意味はほとんどなく、文を落ち着かせる役割です。',
+  '否定は<b>{不|不}＋形容詞</b>（このとき「很」は不要）。疑問は文末に「吗」。'],
+ formula:'主語 ＋ 很 ＋ 形容詞　／　主語 ＋ 不 ＋ 形容詞',
+ ex:[{s:'中文很难。',t:'中文很難。',p:'zhong1 wen2 hen3 nan2.',j:'中国語は難しいです。'},
+  {s:'今天很热。',t:'今天很熱。',p:'jin1 tian1 hen3 re4.',j:'今日は暑いです。'},
+  {s:'这个不贵。',t:'這個不貴。',p:'zhe4 ge4 bu2 gui4.',j:'これは高くありません。'},
+  {s:'你忙吗？',t:'你忙嗎？',p:'ni3 mang2 ma5?',j:'忙しいですか。'}],
+ tips:['「今天是热」は×。日本語の「です」につられて「是」を入れないように。','「很」をつけずに「今天热」と言うと「（明日に比べて）今日は暑い」のような比較のニュアンスになります。'],
+ quiz:[{type:'mc',q:'「今日は寒いです」はどれ？',opts:[['今天很冷。','今天很冷。'],['今天是冷。','今天是冷。'],['今天冷是。','今天冷是。'],['很今天冷。','很今天冷。']],a:0,exp:'形容詞の文は「是」を使わず、「很」をつけます。'},
+  {type:'mc',q:'「これは高くない」这个＿＿贵。',opts:[['不','不'],['很不','很不'],['没','沒'],['不是','不是']],a:0,exp:'形容詞の否定は「不＋形容詞」。'}]},
+{id:'l6',title:'「的」でつなぐ',sub:'〜の・〜な・〜した',
+ points:['<b>A{的|的|de5}B</b>で「AのB」。所有だけでなく、<b>修飾する語＋的＋名詞</b>の形で、形容詞や文も名詞の前に置けます。',
+  '修飾する部分はすべて名詞の<b>前</b>。日本語と同じ順番なので考えやすいです。',
+  '家族・所属など親しい関係では「的」を省くのが自然：{我妈妈|我媽媽}、{我们公司|我們公司}。'],
+ formula:'修飾語 ＋ 的 ＋ 名詞',
+ ex:[{s:'这是我的书。',t:'這是我的書。',p:'zhe4 shi4 wo3 de5 shu1.',j:'これは私の本です。'},
+  {s:'我妈妈是医生。',t:'我媽媽是醫生。',p:'wo3 ma1 ma5 shi4 yi1 sheng1.',j:'母は医者です。'},
+  {s:'很好吃的菜',t:'很好吃的菜',p:'hen3 hao3 chi1 de5 cai4',j:'とてもおいしい料理'},
+  {s:'我买的衣服',t:'我買的衣服',p:'wo3 mai3 de5 yi1 fu5',j:'私が買った服'}],
+ tips:['「我买的衣服」のように、<b>文（我买）＋的＋名詞</b>で「〜した〇〇」が作れます。関係代名詞いらずで便利。'],
+ quiz:[{type:'order',tk:[['我','我'],['买','買'],['的','的'],['衣服','衣服']],j:'私が買った服'},
+  {type:'mc',q:'「私の母」の自然な言い方は？',opts:[['我妈妈','我媽媽'],['妈妈我','媽媽我'],['我是妈妈','我是媽媽'],['的我妈妈','的我媽媽']],a:0,exp:'家族は「的」を省いて「我妈妈」が自然です。'}]},
+{id:'l7',title:'数と量詞',sub:'一本・两杯…',
+ points:['物を数えるときは<b>数＋量詞＋名詞</b>。日本語の「1冊」「2杯」と同じ発想です。',
+  '「この〜／あの〜」も<b>{这|這}／{那|那}＋量詞＋名詞</b>。',
+  '主な量詞：{个|個|ge4}（何にでも使える）、{本|本|ben3}（本）、{杯|杯|bei1}（コップ）、{张|張|zhang1}（平たい物）、{件|件|jian4}（服・事柄）、{只|隻|zhi1}（動物）。'],
+ formula:'数 ＋ 量詞 ＋ 名詞　／　这・那 ＋ 量詞 ＋ 名詞',
+ ex:[{s:'一个人',t:'一個人',p:'yi2 ge4 ren2',j:'1人'},
+  {s:'两本书',t:'兩本書',p:'liang3 ben3 shu1',j:'本2冊'},
+  {s:'三杯咖啡',t:'三杯咖啡',p:'san1 bei1 ka1 fei1',j:'コーヒー3杯'},
+  {s:'一张票',t:'一張票',p:'yi4 zhang1 piao4',j:'チケット1枚'},
+  {s:'这件衣服',t:'這件衣服',p:'zhe4 jian4 yi1 fu5',j:'この服'}],
+ tips:['数えるときの「2」は<b>{两|兩|liang3}</b>：两个人（二个人は×）。番号や順番の「2」は「二」。','量詞に迷ったら「个」でだいたい通じます。'],
+ quiz:[{type:'mc',q:'「本2冊」＿＿本书',opts:[['两','兩'],['二','二']],a:0,exp:'数量の2は「两」。'},
+  {type:'mc',q:'「この服」这＿＿衣服',opts:[['件','件'],['本','本'],['张','張'],['杯','杯']],a:0,exp:'服の量詞は「件」。'}]},
+{id:'l8',title:'「有」と「在」',sub:'ある・いる',
+ points:['<b>場所＋{有|有|you3}＋もの</b>：「〜に…がある／いる」。持っている（所有）も「有」。',
+  '<b>もの・人＋{在|在|zai4}＋場所</b>：「…は〜にある／いる」。',
+  '否定は「没有」と「不在」。'],
+ formula:'場所 ＋ 有 ＋ もの　／　もの ＋ 在 ＋ 場所',
+ ex:[{s:'我有一个哥哥。',t:'我有一個哥哥。',p:'wo3 you3 yi2 ge4 ge1 ge5.',j:'兄が一人います。'},
+  {s:'桌子上有一本书。',t:'桌子上有一本書。',p:'zhuo1 zi5 shang4 you3 yi4 ben3 shu1.',j:'机の上に本が1冊あります。'},
+  {s:'我的手机在桌子上。',t:'我的手機在桌子上。',p:'wo3 de5 shou3 ji1 zai4 zhuo1 zi5 shang4.',j:'私の携帯は机の上にあります。'},
+  {s:'老师不在。',t:'老師不在。',p:'lao3 shi1 bu2 zai4.',j:'先生はいません。'}],
+ tips:['「何がある？」が知りたいなら「有」、「どこにある？」が知りたいなら「在」と考えると区別しやすいです。'],
+ quiz:[{type:'mc',q:'「銀行はどこですか」银行＿＿哪里？',opts:[['在','在'],['有','有'],['是','是']],a:0,exp:'「…はどこにある」は「在」。'},
+  {type:'mc',q:'「この近くに銀行はありますか」这里＿＿银行吗？',opts:[['在','在'],['有','有'],['是','是']],a:1,exp:'場所＋有＋もの。'}]},
+{id:'l9',title:'時間と場所の位置',sub:'いつ・どこで',
+ points:['「いつ」を表す語（明天・七点など）は<b>動詞より前</b>。主語の後ろが基本で、主語の前に置いてもOK。',
+  '「〜で（する）」は<b>{在|在|zai4}＋場所</b>を<b>動詞の前</b>に置きます。',
+  '並べるときは <b>主語 → 時間 → 在＋場所 → 動詞 → 目的語</b>。'],
+ formula:'主語 ＋ 時間 ＋ 在＋場所 ＋ 動詞 ＋ 目的語',
+ ex:[{s:'我明天去北京。',t:'我明天去北京。',p:'wo3 ming2 tian1 qu4 bei3 jing1.',j:'明日北京に行きます。'},
+  {s:'我每天七点起床。',t:'我每天七點起床。',p:'wo3 mei3 tian1 qi1 dian3 qi3 chuang2.',j:'毎日7時に起きます。'},
+  {s:'我在公司吃午饭。',t:'我在公司吃午飯。',p:'wo3 zai4 gong1 si1 chi1 wu3 fan4.',j:'会社でお昼を食べます。'},
+  {s:'她明天在家休息。',t:'她明天在家休息。',p:'ta1 ming2 tian1 zai4 jia1 xiu1 xi5.',j:'彼女は明日家で休みます。'}],
+ tips:['英語のように時間を文末に置く（我去北京明天）のは×。','日本語の語順（私は明日家で勉強する）とほぼ同じなので、動詞の後ろに目的語が来ることだけ気をつけましょう。'],
+ quiz:[{type:'order',tk:[['我','我'],['明天','明天'],['在家','在家'],['学习','學習']],j:'私は明日家で勉強します。'},
+  {type:'order',tk:[['他','他'],['每天','每天'],['八点','八點'],['上班','上班']],j:'彼は毎日8時に出勤します。'}]},
+{id:'l10',title:'助動詞',sub:'したい・できる・してよい',
+ points:['助動詞は<b>動詞の前</b>に置きます。',
+  '{想|想|xiang3}＝〜したい／{要|要|yao4}＝〜するつもり・〜しなければ／{会|會|hui4}＝（習って）できる／{能|能|neng2}＝（能力・条件があって）できる／{可以|可以|ke3 yi3}＝〜してもよい。',
+  '否定は「不」：不想・不会・不能。'],
+ formula:'主語 ＋ 助動詞 ＋ 動詞 ＋ 目的語',
+ ex:[{s:'我想去中国。',t:'我想去中國。',p:'wo3 xiang3 qu4 zhong1 guo2.',j:'中国に行きたいです。'},
+  {s:'我要买这个。',t:'我要買這個。',p:'wo3 yao4 mai3 zhe4 ge4.',j:'これを買います。'},
+  {s:'我会说一点中文。',t:'我會說一點中文。',p:'wo3 hui4 shuo1 yi4 dian3 zhong1 wen2.',j:'中国語が少し話せます。'},
+  {s:'明天我不能来。',t:'明天我不能來。',p:'ming2 tian1 wo3 bu4 neng2 lai2.',j:'明日は来られません。'},
+  {s:'这里可以拍照吗？',t:'這裡可以拍照嗎？',p:'zhe4 li3 ke3 yi3 pai1 zhao4 ma5?',j:'ここで写真を撮ってもいいですか。'}],
+ tips:['「できる」は3種類。<b>習得</b>（泳げる・話せる）なら会、<b>状況・能力</b>（明日行ける）なら能、<b>許可</b>なら可以。','「要」の否定は「不想（したくない）」や「不用（しなくていい）」を使うことが多いです。'],
+ quiz:[{type:'mc',q:'「（習ったので）泳げます」我＿＿游泳。',opts:[['会','會'],['能','能'],['可以','可以'],['想','想']],a:0,exp:'習得してできるのは「会」。'},
+  {type:'mc',q:'「ここに座ってもいいですか」我＿＿坐这里吗？',opts:[['会','會'],['可以','可以'],['想','想'],['要','要']],a:1,exp:'許可は「可以」。'}]},
+{id:'l11',title:'「了」',sub:'〜した・〜になった',
+ points:['<b>動詞＋{了|了|le5}</b>：動作が実現・完了したこと（〜した）。',
+  '<b>文末の了</b>：状況が変わったこと（〜になった・〜してきた）。',
+  '過去の否定は<b>没＋動詞</b>。このとき「了」は<b>つけません</b>。'],
+ formula:'動詞 ＋ 了（完了）　／　文 ＋ 了（変化）　／　没 ＋ 動詞（了なし）',
+ ex:[{s:'我买了一本书。',t:'我買了一本書。',p:'wo3 mai3 le5 yi4 ben3 shu1.',j:'本を1冊買いました。'},
+  {s:'他来了。',t:'他來了。',p:'ta1 lai2 le5.',j:'彼が来ました。'},
+  {s:'下雨了。',t:'下雨了。',p:'xia4 yu3 le5.',j:'雨が降ってきました。'},
+  {s:'我二十岁了。',t:'我二十歲了。',p:'wo3 er4 shi2 sui4 le5.',j:'二十歳になりました。'},
+  {s:'我没买。',t:'我沒買。',p:'wo3 mei2 mai3.',j:'買いませんでした。'}],
+ tips:['「了」＝過去形ではありません。過去のことでも、習慣（以前はよく行った）には了をつけません。','「我没买了」は×。没と了は一緒に使いません。'],
+ quiz:[{type:'mc',q:'「買いませんでした」はどれ？',opts:[['我没买。','我沒買。'],['我没买了。','我沒買了。'],['我不买了。','我不買了。'],['我买没。','我買沒。']],a:0,exp:'過去の否定は「没＋動詞」で、了は使いません。'},
+  {type:'mc',q:'「雨が降ってきた」はどれ？',opts:[['下雨了。','下雨了。'],['了下雨。','了下雨。'],['下了雨吗。','下了雨嗎。']],a:0,exp:'状況の変化は文末の「了」。'}]},
+{id:'l12',title:'経験の「过」と進行形',sub:'したことがある・している',
+ points:['<b>動詞＋{过|過|guo5}</b>：「〜したことがある」（経験）。否定は<b>没＋動詞＋过</b>。',
+  '<b>{在|在|zai4}／{正在|正在|zheng4 zai4}＋動詞（＋{呢|呢|ne5}）</b>：「今〜しているところ」（進行）。'],
+ formula:'動詞 ＋ 过（経験）　／　(正)在 ＋ 動詞（＋呢）（進行）',
+ ex:[{s:'我去过上海。',t:'我去過上海。',p:'wo3 qu4 guo5 shang4 hai3.',j:'上海に行ったことがあります。'},
+  {s:'我没吃过北京烤鸭。',t:'我沒吃過北京烤鴨。',p:'wo3 mei2 chi1 guo5 bei3 jing1 kao3 ya1.',j:'北京ダックを食べたことがありません。'},
+  {s:'我在学习呢。',t:'我在學習呢。',p:'wo3 zai4 xue2 xi2 ne5.',j:'今勉強しているところです。'},
+  {s:'她正在开会。',t:'她正在開會。',p:'ta1 zheng4 zai4 kai1 hui4.',j:'彼女は今会議中です。'}],
+ tips:['経験の否定では「过」は残ります（没吃过）。了は消えるのと逆なので注意。','「在」には「〜にいる」「〜で」「〜している」の3つの使い方があります。動詞の前に来ていれば進行です。'],
+ quiz:[{type:'mc',q:'「行ったことがない」我＿＿去过。',opts:[['没','沒'],['不','不']],a:0,exp:'経験の否定は「没＋動詞＋过」。'},
+  {type:'order',tk:[['我','我'],['在','在'],['看','看'],['书','書'],['呢','呢']],j:'私は今本を読んでいます。'}]},
+{id:'l13',title:'反復疑問と「还是」',sub:'行く？行かない？',
+ points:['<b>肯定＋否定</b>を並べても疑問文になります：{去不去|去不去}、{是不是|是不是}。このとき<b>「吗」はつけません</b>。',
+  '「AかBか」の二択は<b>A＋{还是|還是|hai2 shi5}＋B</b>。'],
+ formula:'動詞 ＋ 不 ＋ 動詞？　／　A ＋ 还是 ＋ B？',
+ ex:[{s:'你是不是学生？',t:'你是不是學生？',p:'ni3 shi4 bu5 shi4 xue2 sheng1?',j:'あなたは学生ですか（学生じゃないの？）。'},
+  {s:'你去不去？',t:'你去不去？',p:'ni3 qu4 bu5 qu4?',j:'行く？行かない？'},
+  {s:'好不好？',t:'好不好？',p:'hao3 bu5 hao3?',j:'いい？（どう？）'},
+  {s:'你喝茶还是喝咖啡？',t:'你喝茶還是喝咖啡？',p:'ni3 he1 cha2 hai2 shi5 he1 ka1 fei1?',j:'お茶にする？それともコーヒー？'}],
+ tips:['反復疑問の真ん中の「不」は軽く読みます（bu）。','「你去不去吗？」は×。吗と反復疑問は一緒に使いません。'],
+ quiz:[{type:'mc',q:'正しいのはどれ？',opts:[['你去不去？','你去不去？'],['你去不去吗？','你去不去嗎？'],['你不去去？','你不去去？']],a:0,exp:'反復疑問に吗はつけません。'},
+  {type:'mc',q:'「お茶？それともコーヒー？」你喝茶＿＿咖啡？',opts:[['还是','還是'],['吗','嗎'],['和','和']],a:0,exp:'二択の疑問は「还是」。'}]},
+{id:'l14',title:'比較の「比」',sub:'〜より…だ',
+ points:['<b>A＋{比|比|bi3}＋B＋形容詞</b>で「AはBより〜だ」。',
+  '差は形容詞の<b>後ろ</b>に：{一点|一點|yi4 dian3}（少し）、{得多|得多|de5 duo1}（ずっと）。',
+  '比較の文では<b>「很」は使えません</b>。否定は <b>A＋{没有|沒有}＋B＋形容詞</b>（AはBほど〜ない）。'],
+ formula:'A ＋ 比 ＋ B ＋ 形容詞（＋差）　／　A ＋ 没有 ＋ B ＋ 形容詞',
+ ex:[{s:'今天比昨天冷。',t:'今天比昨天冷。',p:'jin1 tian1 bi3 zuo2 tian1 leng3.',j:'今日は昨日より寒いです。'},
+  {s:'他比我高一点。',t:'他比我高一點。',p:'ta1 bi3 wo3 gao1 yi4 dian3.',j:'彼は私より少し背が高いです。'},
+  {s:'上海比东京大得多。',t:'上海比東京大得多。',p:'shang4 hai3 bi3 dong1 jing1 da4 de5 duo1.',j:'上海は東京よりずっと大きいです。'},
+  {s:'我没有他高。',t:'我沒有他高。',p:'wo3 mei2 you3 ta1 gao1.',j:'私は彼ほど背が高くありません。'}],
+ tips:['「他比我很高」は×。強めたいときは「更」「还」：他比我更高。','「少し」を前に置く「他比我一点高」も×。差は必ず形容詞の後ろです。'],
+ quiz:[{type:'mc',q:'正しいのはどれ？',opts:[['他比我高。','他比我高。'],['他比我很高。','他比我很高。'],['他高比我。','他高比我。'],['比他我高。','比他我高。']],a:0,exp:'比較の文では「很」を使いません。'},
+  {type:'order',tk:[['今天','今天'],['比','比'],['昨天','昨天'],['热','熱']],j:'今日は昨日より暑いです。'}]},
+{id:'l15',title:'様態補語の「得」',sub:'〜するのが上手・速い',
+ points:['<b>動詞＋{得|得|de5}＋評価</b>で、動作のやり方や結果を評価します（話すのが速い、上手に書く…）。',
+  '目的語があるときは、<b>目的語を動詞の前に出す</b>のが簡単：{你中文说得很好|你中文說得很好}。',
+  '否定は「得」の後ろを否定：{跑得不快|跑得不快}。'],
+ formula:'主語 ＋（目的語）＋ 動詞 ＋ 得 ＋ 評価',
+ ex:[{s:'她说得很快。',t:'她說得很快。',p:'ta1 shuo1 de5 hen3 kuai4.',j:'彼女は話すのが速いです。'},
+  {s:'你中文说得很好！',t:'你中文說得很好！',p:'ni3 zhong1 wen2 shuo1 de5 hen3 hao3!',j:'中国語が上手ですね！'},
+  {s:'他跑得不快。',t:'他跑得不快。',p:'ta1 pao3 de5 bu2 kuai4.',j:'彼は走るのが速くありません。'},
+  {s:'我昨天睡得很晚。',t:'我昨天睡得很晚。',p:'wo3 zuo2 tian1 shui4 de5 hen3 wan3.',j:'昨日は寝るのが遅かったです。'}],
+ tips:['「说中文得很好」は×。目的語と「得」を直接つなげられないので、目的語を前に出しましょう。','「你中文说得很好！」は中国語圏でよく言われるほめ言葉。言われたら「哪里哪里（いえいえ）」と返すのが定番です。'],
+ quiz:[{type:'order',tk:[['他','他'],['跑','跑'],['得','得'],['很快','很快']],j:'彼は走るのが速いです。'},
+  {type:'mc',q:'「中国語を話すのが上手ですね」はどれ？',opts:[['你中文说得很好。','你中文說得很好。'],['你说中文得很好。','你說中文得很好。'],['你很好说中文得。','你很好說中文得。']],a:0,exp:'目的語（中文）を動詞の前に出してから「得」を続けます。'}]}
+];
+LESSONS.push(
+{id:'l16',part:2,title:'「是…的」構文',sub:'いつ・どこで・どうやって',
+ points:['すでに起きたことについて、<b>いつ・どこで・どうやって・誰と</b>を強調して言うときは<b>(是)＋強調したい部分＋動詞＋{的|的|de5}</b>。',
+  '「是」は省略できますが、「的」は省略できません。否定は「不是…的」。'],
+ formula:'主語 ＋（是）＋ いつ／どこで／どうやって ＋ 動詞 ＋ 的',
+ ex:[{s:'你是什么时候来的？',t:'你是什麼時候來的？',p:'ni3 shi4 shen2 me5 shi2 hou5 lai2 de5?',j:'いつ来たんですか。'},
+  {s:'我是昨天来的。',t:'我是昨天來的。',p:'wo3 shi4 zuo2 tian1 lai2 de5.',j:'昨日来ました。'},
+  {s:'我们是坐飞机去的。',t:'我們是坐飛機去的。',p:'wo3 men5 shi4 zuo4 fei1 ji1 qu4 de5.',j:'私たちは飛行機で行きました。'},
+  {s:'你是在哪里学的中文？',t:'你是在哪裡學的中文？',p:'ni3 shi4 zai4 na3 li3 xue2 de5 zhong1 wen2?',j:'どこで中国語を勉強したんですか。'}],
+ tips:['{了|了}は「起きたかどうか」、「是…的」は<b>起きたことが前提で、その詳細</b>を言います。「来了吗？（来た？）」→「是昨天来的（昨日来たんだ）」の流れ。','目的語は「的」の後ろに置くことが多いです：学<b>的</b>中文。'],
+ quiz:[{type:'mc',q:'「（昨日）来たんです」の自然な言い方は？',opts:[['我是昨天来的。','我是昨天來的。'],['我昨天是来了。','我昨天是來了。'],['是我昨天来。','是我昨天來。'],['我来昨天的。','我來昨天的。']],a:0,exp:'是＋時間＋動詞＋的。'},
+  {type:'order',tk:[['他','他'],['是','是'],['坐地铁','坐地鐵'],['来','來'],['的','的']],j:'彼は地下鉄で来たのです。'}]},
+{id:'l17',part:2,title:'結果補語',sub:'聞いてわかる・見つける',
+ points:['<b>動詞＋結果を表す語</b>で、動作の結果まで言い切ります：{听懂|聽懂|ting1 dong3}（聞いてわかる）、{做完|做完|zuo4 wan2}（やり終える）、{找到|找到|zhao3 dao4}（見つける）、{写错|寫錯|xie3 cuo4}（書き間違える）、{学会|學會|xue2 hui4}（マスターする）。',
+  '否定は<b>没＋動詞＋補語</b>：没听懂（聞いてもわからなかった）。'],
+ formula:'動詞 ＋ 結果補語（懂・完・到・错・会・好…）',
+ ex:[{s:'我听懂了。',t:'我聽懂了。',p:'wo3 ting1 dong3 le5.',j:'聞いてわかりました。'},
+  {s:'作业我做完了。',t:'作業我做完了。',p:'zuo4 ye4 wo3 zuo4 wan2 le5.',j:'宿題はやり終えました。'},
+  {s:'我找到钥匙了。',t:'我找到鑰匙了。',p:'wo3 zhao3 dao4 yao4 shi5 le5.',j:'鍵が見つかりました。'},
+  {s:'对不起，我写错了。',t:'對不起，我寫錯了。',p:'dui4 bu5 qi3, wo3 xie3 cuo4 le5.',j:'ごめんなさい、書き間違えました。'},
+  {s:'我没看懂。',t:'我沒看懂。',p:'wo3 mei2 kan4 dong3.',j:'読んでもわかりませんでした。'}],
+ tips:['{找|找}は「探す」だけ。「找了」では見つかったかどうか不明で、「見つけた」は{找到了|找到了}。日本語にない区別なので要注意。'],
+ quiz:[{type:'mc',q:'「鍵が見つかった」我＿＿钥匙了。',opts:[['找到','找到'],['找','找'],['找过','找過']],a:0,exp:'見つけた（結果）まで言うので「找到」。'},
+  {type:'mc',q:'「聞いてもわからなかった」はどれ？',opts:[['我没听懂。','我沒聽懂。'],['我不听懂了。','我不聽懂了。'],['我没听懂了。','我沒聽懂了。']],a:0,exp:'結果補語の否定は「没＋動詞＋補語」。了は付けません。'}]},
+{id:'l18',part:2,title:'方向補語',sub:'入ってくる・出ていく',
+ points:['<b>動詞＋{来|來|lai2}／{去|去|qu4}</b>で方向を表します。<b>来＝話し手に近づく</b>、<b>去＝話し手から離れる</b>。',
+  '{进来|進來|jin4 lai2}・{出去|出去|chu1 qu4}・{回来|回來|hui2 lai2}・{上去|上去|shang4 qu4} のほか、{拿出来|拿出來|na2 chu1 lai2}（取り出す）、{站起来|站起來|zhan4 qi3 lai2}（立ち上がる）のような組み合わせもあります。',
+  '場所の目的語は<b>動詞と来／去の間</b>に入れます：回家去・进教室来。'],
+ formula:'動詞 ＋（进・出・回・上・下・起）＋ 来／去',
+ ex:[{s:'请进来。',t:'請進來。',p:'qing3 jin4 lai2.',j:'どうぞ入ってきてください。'},
+  {s:'他出去了。',t:'他出去了。',p:'ta1 chu1 qu4 le5.',j:'彼は出かけました。'},
+  {s:'妈妈回来了。',t:'媽媽回來了。',p:'ma1 ma5 hui2 lai2 le5.',j:'母が帰ってきました。'},
+  {s:'他从包里拿出来一本书。',t:'他從包裡拿出來一本書。',p:'ta1 cong2 bao1 li3 na2 chu1 lai2 yi4 ben3 shu1.',j:'彼はかばんから本を1冊取り出しました。'},
+  {s:'他走进教室来了。',t:'他走進教室來了。',p:'ta1 zou3 jin4 jiao4 shi4 lai2 le5.',j:'彼は教室に歩いて入ってきました。'}],
+ tips:['基準は話し手の位置です。家にいる人が言うなら「回来」、外にいる人が「家に帰る」と言うなら「回去」。'],
+ quiz:[{type:'mc',q:'家にいる母が電話で「何時に帰ってくるの？」你几点＿＿？',opts:[['回来','回來'],['回去','回去']],a:0,exp:'話し手（母）のいる家に近づくので「来」。'},
+  {type:'order',tk:[['他','他'],['走','走'],['出去','出去'],['了','了']],j:'彼は歩いて出ていきました。'}]},
+{id:'l19',part:2,title:'可能補語',sub:'聞き取れる・間に合わない',
+ points:['<b>動詞＋{得|得|de5}／{不|不|bu5}＋補語</b>で「〜できる／できない」：{听得懂|聽得懂|ting1 de5 dong3}・{听不懂|聽不懂|ting1 bu5 dong3}、{看不见|看不見|kan4 bu5 jian4}、{来得及|來得及|lai2 de5 ji2}・{来不及|來不及|lai2 bu5 ji2}、{买不到|買不到|mai3 bu5 dao4}。',
+  '会話では<b>否定形</b>（〜できない）がとてもよく使われます。'],
+ formula:'動詞 ＋ 得／不 ＋ 結果・方向補語',
+ ex:[{s:'你听得懂吗？',t:'你聽得懂嗎？',p:'ni3 ting1 de5 dong3 ma5?',j:'聞いてわかりますか。'},
+  {s:'他说得太快，我听不懂。',t:'他說得太快，我聽不懂。',p:'ta1 shuo1 de5 tai4 kuai4, wo3 ting1 bu5 dong3.',j:'彼は話すのが速すぎて、聞き取れません。'},
+  {s:'字太小了，我看不见。',t:'字太小了，我看不見。',p:'zi4 tai4 xiao3 le5, wo3 kan4 bu5 jian4.',j:'字が小さすぎて見えません。'},
+  {s:'快走吧，还来得及。',t:'快走吧，還來得及。',p:'kuai4 zou3 ba5, hai2 lai2 de5 ji2.',j:'早く行こう、まだ間に合う。'},
+  {s:'这本书在日本买不到。',t:'這本書在日本買不到。',p:'zhe4 ben3 shu1 zai4 ri4 ben3 mai3 bu5 dao4.',j:'この本は日本では手に入りません。'}],
+ tips:['「聞き取れない」を「不能听懂」とは普通言いません。<b>听不懂</b>が自然です。'],
+ quiz:[{type:'mc',q:'「（声が小さくて）聞こえない」我＿＿。',opts:[['听不见','聽不見'],['不听见','不聽見'],['没听见了','沒聽見了']],a:0,exp:'可能補語の否定は「動詞＋不＋補語」。'},
+  {type:'mc',q:'「間に合わない」はどれ？',opts:[['来不及','來不及'],['不来及','不來及'],['没来及','沒來及']],a:0,exp:'来得及／来不及 はセットで覚えましょう。'}]},
+{id:'l20',part:2,title:'「把」構文',sub:'〜を…してしまう',
+ points:['<b>主語＋{把|把|ba3}＋目的語＋動詞＋α</b>で、「目的語を<b>どう処置したか</b>」を言います。',
+  '動詞の後ろには<b>必ず何か</b>（了・結果補語・方向補語・在＋場所など）が付きます。目的語は特定の「その〜」です。',
+  '否定や助動詞は「把」の前：我没把作业做完。'],
+ formula:'主語 ＋ 把 ＋ 目的語 ＋ 動詞 ＋ 了／補語／在〜',
+ ex:[{s:'我把作业做完了。',t:'我把作業做完了。',p:'wo3 ba3 zuo4 ye4 zuo4 wan2 le5.',j:'宿題をやり終えました。'},
+  {s:'请把门关上。',t:'請把門關上。',p:'qing3 ba3 men2 guan1 shang4.',j:'ドアを閉めてください。'},
+  {s:'他把钱包忘在出租车上了。',t:'他把錢包忘在出租車上了。',p:'ta1 ba3 qian2 bao1 wang4 zai4 chu1 zu1 che1 shang4 le5.',j:'彼は財布をタクシーに忘れました。'},
+  {s:'我把这本书看完了。',t:'我把這本書看完了。',p:'wo3 ba3 zhe4 ben3 shu1 kan4 wan2 le5.',j:'この本を読み終えました。'}],
+ tips:['「我把书看」は×。動詞だけで終わらせず、「看完了」「放在桌子上」のように結果まで言います。'],
+ quiz:[{type:'mc',q:'正しい文はどれ？',opts:[['我把门关上了。','我把門關上了。'],['我把门关。','我把門關。'],['我关上把门了。','我關上把門了。'],['把我门关上了。','把我門關上了。']],a:0,exp:'把＋目的語＋動詞＋結果（関上了）。'},
+  {type:'order',tk:[['请','請'],['把','把'],['手机','手機'],['给','給'],['我','我']],j:'携帯を私に渡してください。'}]},
+{id:'l21',part:2,title:'受け身の「被」',sub:'〜に…される',
+ points:['<b>A＋{被|被|bei4}＋B＋動詞＋α</b>で「AはBに〜される」。',
+  '中国語の「被」は<b>迷惑・被害</b>のニュアンスが強めです。動詞の後ろには了や補語が付きます。',
+  'B（する人）は省略できます：自行车被偷了。'],
+ formula:'A ＋ 被 ＋（B）＋ 動詞 ＋ 了／補語',
+ ex:[{s:'我的蛋糕被弟弟吃了。',t:'我的蛋糕被弟弟吃了。',p:'wo3 de5 dan4 gao1 bei4 di4 di5 chi1 le5.',j:'私のケーキは弟に食べられました。'},
+  {s:'他的自行车被偷了。',t:'他的自行車被偷了。',p:'ta1 de5 zi4 xing2 che1 bei4 tou1 le5.',j:'彼の自転車は盗まれました。'},
+  {s:'我被老师批评了。',t:'我被老師批評了。',p:'wo3 bei4 lao3 shi1 pi1 ping2 le5.',j:'先生に叱られました。'},
+  {s:'衣服被雨淋湿了。',t:'衣服被雨淋濕了。',p:'yi1 fu5 bei4 yu3 lin2 shi1 le5.',j:'服が雨でぬれてしまいました。'}],
+ tips:['日本語ほど受け身は使いません。「ほめられた」のような良いことは「受到表扬」など別の言い方が多いです。'],
+ quiz:[{type:'mc',q:'「ケーキを弟に食べられた」蛋糕＿＿弟弟吃了。',opts:[['被','被'],['把','把'],['比','比']],a:0,exp:'AはBに〜される＝被。'},
+  {type:'order',tk:[['我的','我的'],['手机','手機'],['被','被'],['偷','偷'],['了','了']],j:'私の携帯は盗まれました。'}]},
+{id:'l22',part:2,title:'持続の「着」',sub:'〜している・〜してある',
+ points:['<b>動詞＋{着|著|zhe5}</b>で、動作の結果の<b>状態が続いている</b>ことを表します：门开着（ドアが開いている）。',
+  '<b>動詞1＋着＋動詞2</b>で「〜しながら〜する」「〜した状態で〜する」：笑着说。'],
+ formula:'動詞 ＋ 着（状態の持続）　／　動詞1 ＋ 着 ＋ 動詞2',
+ ex:[{s:'门开着。',t:'門開著。',p:'men2 kai1 zhe5.',j:'ドアが開いています。'},
+  {s:'她穿着一件红裙子。',t:'她穿著一件紅裙子。',p:'ta1 chuan1 zhe5 yi2 jian4 hong2 qun2 zi5.',j:'彼女は赤いスカートをはいています。'},
+  {s:'墙上挂着一张地图。',t:'牆上掛著一張地圖。',p:'qiang2 shang4 gua4 zhe5 yi4 zhang1 di4 tu2.',j:'壁に地図が1枚掛かっています。'},
+  {s:'他笑着说没关系。',t:'他笑著說沒關係。',p:'ta1 xiao4 zhe5 shuo1 mei2 guan1 xi5.',j:'彼は笑いながら「大丈夫」と言いました。'}],
+ tips:['<b>在＋動詞</b>は「動作の最中」、<b>動詞＋着</b>は「状態」。{他在穿衣服|他在穿衣服}は「服を着ている最中」、{他穿着衣服|他穿著衣服}は「服を着た状態」です。'],
+ quiz:[{type:'mc',q:'「ドアが開いている（状態）」门开＿＿。',opts:[['着','著'],['过','過'],['得','得']],a:0,exp:'状態の持続は「着」。'},
+  {type:'mc',q:'「彼は（今）服を着ている最中だ」はどれ？',opts:[['他在穿衣服。','他在穿衣服。'],['他穿着衣服。','他穿著衣服。']],a:0,exp:'動作の最中は「在＋動詞」。'}]},
+{id:'l23',part:2,title:'「就」と「才」',sub:'もう〜した／やっと〜した',
+ points:['<b>{就|就|jiu4}</b>：話し手の予想より<b>早い・すぐ・簡単</b>。「〜には<b>もう</b>」。',
+  '<b>{才|才|cai2}</b>：予想より<b>遅い・大変</b>。「〜になって<b>やっと</b>」。',
+  '時間などの語の後ろ、動詞の前に置きます。'],
+ formula:'時間 ＋ 就 ＋ 動詞 ＋ 了　／　時間 ＋ 才 ＋ 動詞',
+ ex:[{s:'他七点就来了。',t:'他七點就來了。',p:'ta1 qi1 dian3 jiu4 lai2 le5.',j:'彼は7時にはもう来ました。'},
+  {s:'他十点才来。',t:'他十點才來。',p:'ta1 shi2 dian3 cai2 lai2.',j:'彼は10時になってやっと来ました。'},
+  {s:'我马上就到。',t:'我馬上就到。',p:'wo3 ma3 shang4 jiu4 dao4.',j:'すぐに着きます。'},
+  {s:'我学了三年才会说。',t:'我學了三年才會說。',p:'wo3 xue2 le5 san1 nian2 cai2 hui4 shuo1.',j:'3年勉強してやっと話せるようになりました。'}],
+ tips:['「才」の文には普通「了」を付けません（他十点才来了 は×）。'],
+ quiz:[{type:'mc',q:'「彼は11時になってやっと起きた」他十一点＿＿起床。',opts:[['才','才'],['就','就']],a:0,exp:'遅い→「才」。'},
+  {type:'mc',q:'「私は6時にはもう起きた」我六点＿＿起床了。',opts:[['就','就'],['才','才']],a:0,exp:'早い→「就」。'}]},
+{id:'l24',part:2,title:'時間の長さと回数',sub:'2年勉強した・2回行った',
+ points:['<b>時間の長さ</b>（两年・十分钟）と<b>回数</b>（两次・三遍）は<b>動詞の後ろ</b>に置きます。',
+  '目的語があるときは <b>動詞＋時間＋目的語</b>：学了两年中文。人を表す代名詞は <b>動詞＋代名詞＋時間</b>：等了你半个小时。'],
+ formula:'動詞 ＋（了）＋ 時間の長さ／回数 ＋ 目的語',
+ ex:[{s:'我学了两年中文。',t:'我學了兩年中文。',p:'wo3 xue2 le5 liang3 nian2 zhong1 wen2.',j:'中国語を2年勉強しました。'},
+  {s:'我等了你半个小时。',t:'我等了你半個小時。',p:'wo3 deng3 le5 ni3 ban4 ge4 xiao3 shi2.',j:'あなたを30分待ちました。'},
+  {s:'我去过两次上海。',t:'我去過兩次上海。',p:'wo3 qu4 guo5 liang3 ci4 shang4 hai3.',j:'上海に2回行ったことがあります。'},
+  {s:'这个电影我看了三遍。',t:'這個電影我看了三遍。',p:'zhe4 ge4 dian4 ying3 wo3 kan4 le5 san1 bian4.',j:'この映画は3回見ました。'},
+  {s:'我每天睡七个小时。',t:'我每天睡七個小時。',p:'wo3 mei3 tian1 shui4 qi1 ge4 xiao3 shi2.',j:'毎日7時間寝ます。'}],
+ tips:['<b>時刻</b>（七点）は動詞の前、<b>時間の長さ</b>（七个小时）は動詞の後ろ。「我两年学了中文」は×。'],
+ quiz:[{type:'order',tk:[['我','我'],['学了','學了'],['两年','兩年'],['中文','中文']],j:'中国語を2年勉強しました。'},
+  {type:'mc',q:'「毎日8時間働きます」はどれ？',opts:[['我每天工作八个小时。','我每天工作八個小時。'],['我每天八个小时工作。','我每天八個小時工作。'],['我八个小时每天工作。','我八個小時每天工作。']],a:0,exp:'時間の長さは動詞の後ろ。'}]},
+{id:'l25',part:2,title:'「越来越」と「一边…一边」',sub:'ますます・〜しながら',
+ points:['<b>{越来越|越來越|yue4 lai2 yue4}＋形容詞</b>：ますます〜になる。',
+  '<b>越A越B</b>：AすればするほどB。',
+  '<b>{一边|一邊|yi4 bian1}A{一边|一邊}B</b>：AしながらBする。'],
+ formula:'越来越 ＋ 形容詞　／　越A越B　／　一边A一边B',
+ ex:[{s:'天气越来越冷了。',t:'天氣越來越冷了。',p:'tian1 qi4 yue4 lai2 yue4 leng3 le5.',j:'ますます寒くなってきました。'},
+  {s:'你的中文越来越好了。',t:'你的中文越來越好了。',p:'ni3 de5 zhong1 wen2 yue4 lai2 yue4 hao3 le5.',j:'中国語がどんどん上手になっていますね。'},
+  {s:'雨越下越大。',t:'雨越下越大。',p:'yu3 yue4 xia4 yue4 da4.',j:'雨がますます強くなる。'},
+  {s:'我喜欢一边听音乐一边学习。',t:'我喜歡一邊聽音樂一邊學習。',p:'wo3 xi3 huan5 yi4 bian1 ting1 yin1 yue4 yi4 bian1 xue2 xi2.',j:'音楽を聴きながら勉強するのが好きです。'}],
+ tips:['「越来越很冷」は×。越来越の後ろに「很」は付けません。'],
+ quiz:[{type:'mc',q:'正しい文はどれ？',opts:[['天气越来越冷了。','天氣越來越冷了。'],['天气越来越很冷了。','天氣越來越很冷了。'],['天气很越来越冷了。','天氣很越來越冷了。']],a:0,exp:'越来越＋形容詞（很は不要）。'},
+  {type:'order',tk:[['他','他'],['一边','一邊'],['吃饭','吃飯'],['一边','一邊'],['看手机','看手機']],j:'彼はご飯を食べながら携帯を見ます。'}]},
+{id:'l26',part:2,title:'接続のペア表現',sub:'〜だけど・もし〜なら',
+ points:['中国語は前後を<b>ペア</b>でつなぐのが普通です：{虽然|雖然}…{但是|但是}（〜だけれど）、{因为|因為}…{所以|所以}（〜なので）、{如果|如果}…{就|就}（もし〜なら）、{不但|不但}…{而且|而且}（〜だけでなく）、{只要|只要}…{就|就}（〜しさえすれば）。',
+  '「就」は後半の<b>主語の後ろ</b>に置きます：我们<b>就</b>去。'],
+ formula:'虽然…但是／因为…所以／如果…就／不但…而且／只要…就',
+ ex:[{s:'虽然中文很难，但是很有意思。',t:'雖然中文很難，但是很有意思。',p:'sui1 ran2 zhong1 wen2 hen3 nan2, dan4 shi4 hen3 you3 yi4 si5.',j:'中国語は難しいけれど、とても面白いです。'},
+  {s:'因为下雨，所以比赛取消了。',t:'因為下雨，所以比賽取消了。',p:'yin1 wei4 xia4 yu3, suo3 yi3 bi3 sai4 qu3 xiao1 le5.',j:'雨のため、試合は中止になりました。'},
+  {s:'如果明天天气好，我们就去爬山。',t:'如果明天天氣好，我們就去爬山。',p:'ru2 guo3 ming2 tian1 tian1 qi4 hao3, wo3 men5 jiu4 qu4 pa2 shan1.',j:'明日天気がよければ、山に登ります。'},
+  {s:'他不但会说中文，而且会说英语。',t:'他不但會說中文，而且會說英語。',p:'ta1 bu2 dan4 hui4 shuo1 zhong1 wen2, er2 qie3 hui4 shuo1 ying1 yu3.',j:'彼は中国語だけでなく英語も話せます。'},
+  {s:'只要每天练习，就能说好。',t:'只要每天練習，就能說好。',p:'zhi3 yao4 mei3 tian1 lian4 xi2, jiu4 neng2 shuo1 hao3.',j:'毎日練習しさえすれば、上手に話せるようになります。'}],
+ tips:['「就我们去」は×。就は主語の後ろ、動詞の前です。'],
+ quiz:[{type:'mc',q:'如果你有时间，我们＿＿一起去吧。',opts:[['就','就'],['才','才'],['也','也']],a:0,exp:'如果…就 のペア。'},
+  {type:'mc',q:'＿＿中文很难，但是很有意思。',opts:[['虽然','雖然'],['因为','因為'],['如果','如果']],a:0,exp:'虽然…但是（〜だけれど）。'}]},
+{id:'l27',part:2,title:'もうすぐ〜する・〜するだろう',sub:'「快要…了」と推量の「会」',
+ points:['<b>{快要|快要|kuai4 yao4}／{快|快}／{要|要}＋動詞＋了</b>：もうすぐ〜する。',
+  '具体的な時間があるときは<b>{就要|就要|jiu4 yao4}…了</b>を使います（快要は使えません）。',
+  '<b>{会|會|hui4}＋動詞</b>：〜するだろう（推量）。文末に「的」を付けると確信が強まります。'],
+ formula:'快要／就要 ＋ 動詞 ＋ 了　／　会 ＋ 動詞（推量）',
+ ex:[{s:'火车快要开了。',t:'火車快要開了。',p:'huo3 che1 kuai4 yao4 kai1 le5.',j:'列車がまもなく発車します。'},
+  {s:'快下雨了。',t:'快下雨了。',p:'kuai4 xia4 yu3 le5.',j:'もうすぐ雨が降りそうです。'},
+  {s:'他下个月就要结婚了。',t:'他下個月就要結婚了。',p:'ta1 xia4 ge4 yue4 jiu4 yao4 jie2 hun1 le5.',j:'彼は来月結婚します。'},
+  {s:'明天会下雨吗？',t:'明天會下雨嗎？',p:'ming2 tian1 hui4 xia4 yu3 ma5?',j:'明日は雨が降るでしょうか。'},
+  {s:'别担心，他会来的。',t:'別擔心，他會來的。',p:'bie2 dan1 xin1, ta1 hui4 lai2 de5.',j:'心配しないで、彼はきっと来るよ。'}],
+ tips:['「下个月快要结婚了」は×。時間の語があるときは「就要」。'],
+ quiz:[{type:'mc',q:'他下个月＿＿结婚了。',opts:[['就要','就要'],['快要','快要']],a:0,exp:'「下个月」という時間があるので「就要」。'},
+  {type:'mc',q:'「明日は雨が降るでしょう」はどれ？',opts:[['明天会下雨。','明天會下雨。'],['明天能下雨。','明天能下雨。'],['明天可以下雨。','明天可以下雨。']],a:0,exp:'推量の「〜だろう」は「会」。'}]},
+{id:'l28',part:2,title:'「又」「再」「还」',sub:'また・もう一度・まだ',
+ points:['<b>{又|又|you4}</b>：<b>すでに起きた</b>ことが「また」起きた。',
+  '<b>{再|再|zai4}</b>：<b>これから</b>「また・もう一度」する。',
+  '<b>{还|還|hai2}</b>：「まだ・さらに」（継続・追加）。'],
+ formula:'又（過去の「また」）　／　再（未来の「また」）　／　还（まだ・さらに）',
+ ex:[{s:'他昨天又迟到了。',t:'他昨天又遲到了。',p:'ta1 zuo2 tian1 you4 chi2 dao4 le5.',j:'彼は昨日また遅刻しました。'},
+  {s:'请再说一遍。',t:'請再說一遍。',p:'qing3 zai4 shuo1 yi2 bian4.',j:'もう一度言ってください。'},
+  {s:'欢迎下次再来！',t:'歡迎下次再來！',p:'huan1 ying2 xia4 ci4 zai4 lai2!',j:'またのお越しをお待ちしています！'},
+  {s:'我还想吃。',t:'我還想吃。',p:'wo3 hai2 xiang3 chi1.',j:'まだ食べたいです。'},
+  {s:'他还没回来。',t:'他還沒回來。',p:'ta1 hai2 mei2 hui2 lai2.',j:'彼はまだ帰ってきていません。'}],
+ tips:['日本語の「また」は過去にも未来にも使えますが、中国語は<b>過去→又、未来→再</b>と使い分けます。'],
+ quiz:[{type:'mc',q:'「もう一度言ってください」请＿＿说一遍。',opts:[['再','再'],['又','又'],['还','還']],a:0,exp:'これからの「もう一度」は「再」。'},
+  {type:'mc',q:'「彼は昨日また遅刻した」他昨天＿＿迟到了。',opts:[['又','又'],['再','再']],a:0,exp:'すでに起きた「また」は「又」。'}]}
+);
+
+
+
+// ===== 設定 =====
+const KEY='zhGrammar.v1';
+let S={done:{},script:'s',showPy:true,voice:'zh-CN',lastVisit:0};
+try{const v=JSON.parse(localStorage.getItem('zhVocab.v1'));if(v){if(v.script)S.script=v.script;if(v.voice)S.voice=v.voice}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=o=>Array.isArray(o)?(S.script==='t'?o[1]:o[0]):(S.script==='t'?o.t:o.s);
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+// 本文中の {簡|繁|ピンイン} を中国語表示に
+function rich(txt){return txt.replace(/\{([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}/g,(m,s,t,p)=>{const z=S.script==='t'?t:s;
+  return`<span class="zh hz" data-say="${esc(z)}">${esc(z)}</span>${p&&S.showPy?`<span class="py ip">${pyHTML(p)}</span>`:''}`})}
+// ===== ピンイン =====
+const TM={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+const SYL=/([A-Za-zü:]+?)([1-5])/g;
+function syl(b,t){b=b.replace(/v|u:/g,'ü').replace(/V|U:/g,'Ü');if(t===5)return b;
+  const lo=b.toLowerCase();let i=lo.search(/[ae]/);if(i<0)i=lo.indexOf('ou');
+  if(i<0){for(let k=lo.length-1;k>=0;k--){if('iouü'.includes(lo[k])){i=k;break}}}
+  if(i<0)return b;const c=lo[i],r=TM[c]?TM[c][t-1]:c;const R=b[i]!==lo[i]?r.toUpperCase():r;return b.slice(0,i)+R+b.slice(i+1)}
+function pyMark(p){return String(p).replace(/([A-Za-zü:]+)([1-5])/g,(m,b,t)=>syl(b,+t))}
+function pyHTML(p){return esc(p).replace(/([A-Za-zü:]+)([1-5])/g,(m,b,t)=>`<span class="t${t}">${syl(b,+t)}</span>`)}
+function tones(p){return(String(p).match(/[A-Za-zü:]+[1-5]/g)||[]).map(x=>+x.slice(-1))}
+function normPy(s){return String(s).trim().split(/\s+/).filter(Boolean).map(tok=>{if(/[1-5]$/.test(tok))return tok.replace(/ü/g,'v');let t=5;
+  const b=[...tok].map(c=>{for(const k in TM){const i=TM[k].indexOf(c);if(i>=0){t=i+1;return k}}return c}).join('');return b.replace(/ü/g,'v')+t}).join(' ')}
+const pyPlain=p=>pyMark(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s']/g,'').toLowerCase();
+
+// ===== 音声 =====
+let zhVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices(),L=(S.voice||'zh-CN').toLowerCase();const n=v=>v.lang.toLowerCase().replace('_','-');
+  zhVoice=vs.find(v=>n(v)===L)||vs.find(v=>n(v).startsWith('zh')&&(L==='zh-tw'?/tw|hant/.test(n(v)):/cn|hans/.test(n(v))))||vs.find(v=>n(v).startsWith('zh')&&!/hk|yue/.test(n(v)))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function hasTTS(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
+function noTTS(t){const d=$('#ttsBox');d.innerHTML=`この画面では読み上げが使えません。<a href="https://translate.google.com/?sl=${S.voice==='zh-TW'?'zh-TW':'zh-CN'}&tl=ja&op=translate&text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Google翻訳で「${esc(t)}」を聞く ↗</a><button class="ib" onclick="this.parentNode.classList.remove('on')">✕</button>`;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),8000)}
+function speak(t,ev){if(ev)ev.stopPropagation();if(!hasTTS()){noTTS(t);return}
+  try{const ss=speechSynthesis,busy=ss.speaking||ss.pending;if(busy)ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.voice||'zh-CN';u.rate=.8;if(zhVoice)u.voice=zhVoice;
+    const go=()=>{try{ss.speak(u)}catch(e){noTTS(t)}};if(busy)setTimeout(go,150);else go();if(!zhVoice)setTimeout(()=>{if(!zhVoice)noTTS(t)},400)}catch(e){noTTS(t)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();speak(b.dataset.say)}},true);
+
+const PSVG='<svg class="msv" viewBox="VB" aria-hidden="true"><g class="hb"><path d="M46 76 Q44 40 80 38 Q116 40 114 76 L114 104 Q80 112 46 104 Z" fill="#1f1714"/></g><g class="bd"><rect x="72" y="106" width="16" height="24" fill="#d8a888"/><path d="M28 180 Q30 132 80 125 Q130 132 132 180 Z" fill="#2f3e5c"/><path d="M68 127 L80 152 L92 127 Z" fill="#fff"/><path d="M68 127 L61 143 L76 152 L80 152 Z" fill="#26324b"/><path d="M92 127 L99 143 L84 152 L80 152 Z" fill="#26324b"/><circle cx="80" cy="162" r="1.7" fill="#c9b27a"/><circle cx="80" cy="173" r="1.7" fill="#c9b27a"/></g><g class="pt"><path d="M95 104 Q121 114 118 146 Q115 158 108 160 Q112 138 92 118 Z" fill="#1f1714"/><ellipse cx="97" cy="108" rx="4.5" ry="3.2" fill="#c9b27a" transform="rotate(30 97 108)"/></g><g class="hd"><ellipse cx="48" cy="86" rx="5" ry="7" fill="#e2b392"/><ellipse cx="112" cy="86" rx="5" ry="7" fill="#e2b392"/><circle cx="47.5" cy="95" r="1.8" fill="#d8b04a"/><circle cx="112.5" cy="95" r="1.8" fill="#d8b04a"/><ellipse cx="80" cy="82" rx="32" ry="36" fill="#efc6a3"/><g class="p blush"><ellipse cx="58" cy="100" rx="5" ry="2.4" fill="#f09a9a"/><ellipse cx="102" cy="100" rx="5" ry="2.4" fill="#f09a9a"/></g><path class="p brL" d="M62 77 L74 75.5" stroke="#1f1714" stroke-width="1.7" stroke-linecap="round" fill="none"/><path class="p brR" d="M86 75.5 L98 77" stroke="#1f1714" stroke-width="1.7" stroke-linecap="round" fill="none"/><g class="p eyeL"><path d="M63 84.5 Q68 82 73 84 L75 83" stroke="#1f1714" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="68" cy="88" rx="3.2" ry="4" fill="#1f1714"/><circle cx="69" cy="86.7" r="1" fill="#fff"/></g><g class="p eyeR"><path d="M97 84.5 Q92 82 87 84 L85 83" stroke="#1f1714" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="92" cy="88" rx="3.2" ry="4" fill="#1f1714"/><circle cx="93" cy="86.7" r="1" fill="#fff"/></g><path class="p hapL" d="M64 89 Q68 84 72 89" stroke="#1f1714" stroke-width="2" fill="none" stroke-linecap="round"/><path class="p hapR" d="M88 89 Q92 84 96 89" stroke="#1f1714" stroke-width="2" fill="none" stroke-linecap="round"/><g class="p tears"><path d="M64 94 Q62 99 64 101.5 Q66.5 99 64 94 Z" fill="#8cc6ec"/><path d="M96 94 Q94 99 96 101.5 Q98.5 99 96 94 Z" fill="#8cc6ec"/></g><path class="p mSmile" d="M74 102 Q81 107 88 101" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><path class="p mOpen" d="M72 100 Q80 112 88 100 Z" fill="#a8463a"/><ellipse class="p mO" cx="80" cy="105" rx="3.4" ry="4.4" fill="#a8463a"/><path class="p mSad" d="M74 106 Q80 101 86 106" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><path class="p mPout" d="M75.5 105 Q80 102.5 84.5 105" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse class="p mTalk" cx="80" cy="104" rx="4.3" ry="3.2" fill="#a8463a"/><path d="M48 78 Q48 44 80 42 Q112 44 112 78 Q108 60 96 54 Q78 64 54 66 Q50 70 48 78 Z" fill="#1f1714"/></g></svg>';
+
+// ===== 思琪 =====
+const PL={
+  ok:[['太棒了！','太棒了！','tài bàng le','正解！'],['答对了！','答對了！','dá duì le','正解〜！'],['很好！','很好！','hěn hǎo','いいね！'],['真厉害！','真厲害！','zhēn lìhai','すごい！']],
+  ng:[['没关系','沒關係','méi guānxi','大丈夫、解説を見てもう一回！'],['差一点！','差一點！','chà yìdiǎn','惜しい！'],['再试一次吧','再試一次吧','zài shì yí cì ba','もう一回やってみよう']],
+  chat:[['加油！','加油！','jiāyóu','がんばって！応援してるよ'],['语法不难哦','語法不難哦','yǔfǎ bù nán o','中国語の文法は活用がないから、語順を押さえればOKだよ'],['多听多说','多聽多說','duō tīng duō shuō','例文はたくさん聞いて、声に出してね'],['声调很重要哦','聲調很重要哦','shēngdiào hěn zhòngyào o','声調、大事だよ']]
+};
+const EXC={happy:'smile',surprise:'surprise',wink:'wink',pout:'pout',cry:'sad',shy:'shy'};
+function palSay(where,line,anim,face){
+  const el=$('#pal-'+where);if(!el)return;el.style.display='flex';
+  const z=el.querySelector('.bzh'),zt=S.script==='t'?line[1]:line[0];z.textContent=zt;z.dataset.say=zt;
+  el.querySelector('.bpy').textContent=line[2];el.querySelector('.bja').textContent=line[3];
+  const b=el.querySelector('.bub');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  const sv=el.querySelector('.msv');sv.className.baseVal='msv'+(face?' ex-'+EXC[face]:'');pTalk(sv,zt);
+  if(anim){const f=el.querySelector('.mav');f.classList.remove('hop','sad');void f.offsetWidth;f.classList.add(anim)}}
+function pTalk(sv,t){clearInterval(sv._t);let n=Math.min(22,Math.max(6,Math.round(t.length*1.6))),o=false;
+  sv._t=setInterval(()=>{o=!o&&n>1;sv.classList.toggle('mo',o);if(--n<=0){clearInterval(sv._t);sv.classList.remove('mo')}},130)}
+document.querySelectorAll('.pal .mav').forEach(av=>{const h=av.parentNode.id==='pal-h';av.innerHTML=PSVG.replace('VB',h?'0 4 160 176':'26 18 108 108');
+  av.onclick=()=>palSay(av.parentNode.id.slice(4),pick(PL.chat),'hop',pick(['shy','wink','happy']))});
+(function pBlink(){document.querySelectorAll('.pal .msv').forEach(sv=>{if(sv.classList.contains('ex-smile')||!sv.getBoundingClientRect().width)return;
+  const b=()=>{sv.classList.add('blink');setTimeout(()=>sv.classList.remove('blink'),110)};b();if(Math.random()<.25)setTimeout(b,260)});
+  setTimeout(pBlink,2200+Math.random()*2800)})();
+
+// ===== 一覧 =====
+const doneN=()=>LESSONS.filter(L=>S.done[L.id]).length;
+function renderHome(){
+  const n=doneN(),next=LESSONS.find(L=>!S.done[L.id]);
+  $('#progTxt').textContent=`${n}課 完了`;$('#totTxt').textContent=`全${LESSONS.length}課`;$('#progBar').style.width=(n/LESSONS.length*100)+'%';
+  $('#lessonList').innerHTML=LESSONS.map((L,i)=>`${i===0?'<div class="parth">入門編（第1〜15課）</div>':''}${L.part===2&&LESSONS[i-1].part!==2?'<div class="parth">初級編・HSK3級の文法（第16〜28課）</div>':''}<a class="lcard${S.done[L.id]?' done':''}${next&&next.id===L.id?' next':''}" href="#${L.id}">
+    <span class="ln">${S.done[L.id]?'✓':i+1}</span><span class="lt"><b>第${i+1}課　${esc(L.title)}</b><small>${esc(L.sub)}</small></span><span class="la">›</span></a>`).join('');
+  if(!n)palSay('h',['我是你的中文老师。','我是你的中文老師。','wǒ shì nǐ de Zhōngwén lǎoshī','今日から私が文法の先生！1課10分くらいだから、1つずつ一緒にやろうね'],null,'wink');
+  else if(!next)palSay('h',['全部学完了！','全部學完了！','quánbù xué wán le',`全${LESSONS.length}課クリア！すごい！HSK3級に挑戦できるレベルだよ`],'hop','surprise');
+  else palSay('h',['欢迎回来！','歡迎回來！','huānyíng huílai',`次は第${LESSONS.indexOf(next)+1}課「${next.title}」だよ`],null,'happy');
+}
+
+// ===== レッスン =====
+let cur=null,solved=new Set();
+function exHTML(e){const z=T(e);return`<div class="exi" data-say="${esc(z.replace(/[。！？，]/g,' '))}"><div class="zh exs">${esc(z)}</div>${S.showPy?`<div class="py exp">${pyHTML(e.p)}</div>`:''}<div class="exj">${esc(e.j)}</div><span class="exsp" aria-hidden="true">🔊</span></div>`}
+function optHTML(o){return Array.isArray(o)?`<span class="zh">${esc(T(o))}</span>`:rich(esc(o).replace(/&lt;/g,'<').replace(/&gt;/g,'>'))}
+function quizHTML(q,k){
+  if(q.type==='mc')return`<div class="qz" data-k="${k}"><div class="qh">問${k+1}　${rich(q.q)}</div><div class="qo">${q.opts.map((o,i)=>`<button class="opt${Array.isArray(o)?' zh':''}" data-i="${i}">${Array.isArray(o)?esc(T(o)):esc(o)}</button>`).join('')}</div><div class="qx"></div></div>`;
+  let order;do{order=shuffle(q.tk.map((_,i)=>i))}while(q.tk.length>1&&order.every((v,i)=>v===i));
+  return`<div class="qz" data-k="${k}"><div class="qh">問${k+1}　並べかえて「${esc(q.j)}」</div><div class="ans" data-k="${k}"></div><div class="pool">${order.map(i=>`<button class="tok zh" data-i="${i}">${esc(T(q.tk[i]))}</button>`).join('')}</div><div class="qx"></div><button class="btn ghost rs" style="margin-top:8px;padding:8px 12px;font-size:13px">やり直す</button></div>`}
+function openLesson(id){
+  const i=LESSONS.findIndex(L=>L.id===id);if(i<0){showHome();return}
+  cur=LESSONS[i];solved=new Set();
+  setView('lesson');window.scrollTo(0,0);
+  renderLesson();
+  palSay('l',[`我们开始吧！`,`我們開始吧！`,'wǒmen kāishǐ ba',`第${i+1}課「${cur.title}」、始めよう！`],null,'wink');
+}
+function renderLesson(){
+  const L=cur,i=LESSONS.indexOf(L),nx=LESSONS[i+1];
+  $('#lessonBody').innerHTML=`<h2 class="lh">第${i+1}課　${esc(L.title)}${S.done[L.id]?' <span class="badge">完了</span>':''}</h2>
+  <div class="box"><div class="sec">ポイント</div>${L.points.map(p=>`<p class="pt">${rich(p)}</p>`).join('')}</div>
+  <div class="formula">${esc(L.formula)}</div>
+  <div class="box"><div class="sec">例文 <small class="note">（タップで読み上げ）</small></div>${L.ex.map(exHTML).join('')}</div>
+  <div class="box tip"><div class="sec">日本人がつまずきやすい点</div>${L.tips.map(p=>`<p class="pt">${rich(p)}</p>`).join('')}</div>
+  <div class="box" id="quizBox"><div class="sec">確認問題</div>${L.quiz.map(quizHTML).join('')}</div>
+  <div id="doneArea"></div>
+  ${nx?`<a class="btn full nextL" href="#${nx.id}">次の課へ：第${i+2}課　${esc(nx.title)} ›</a>`:`<a class="btn full nextL" href="#home">課の一覧へ</a>`}`;
+  bindQuiz();
+}
+function markSolved(k,ok){const box=document.querySelector(`.qz[data-k="${k}"]`);
+  if(ok){solved.add(k);palSay('l',pick(PL.ok),'hop','happy')}else palSay('l',pick(PL.ng),'sad','cry');
+  if(solved.size===cur.quiz.length){const first=!S.done[cur.id];S.done[cur.id]=true;save();
+    const i=LESSONS.indexOf(cur);$('#doneArea').innerHTML=`<div class="box clear">🎉 第${i+1}課クリア！</div>`;
+    setTimeout(()=>palSay('l',['你真棒！','你真棒！','nǐ zhēn bàng',`第${i+1}課クリア！`+(LESSONS[i+1]?'次もこの調子でいこう':'全課クリア、おめでとう！')],'hop',first&&!LESSONS[i+1]?'surprise':'happy'),900)}}
+function bindQuiz(){
+  document.querySelectorAll('.qz').forEach(box=>{const k=+box.dataset.k,q=cur.quiz[k],x=box.querySelector('.qx');
+    if(q.type==='mc'){box.querySelector('.qo').onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.ok)return;const i=+b.dataset.i;
+      if(i===q.a){b.classList.add('ok');box.dataset.ok=1;box.querySelectorAll('.opt').forEach(o=>o.disabled=true);x.innerHTML=`<span class="good">○ 正解</span>　${rich(q.exp)}`;
+        const o=q.opts[q.a];if(Array.isArray(o))speak(T(o).replace(/[＿。？！]/g,' '));markSolved(k,true)}
+      else{b.classList.add('ng');b.disabled=true;x.innerHTML=`<span class="bad">× ちがいます</span>　もう一度選んでみよう`;markSolved(k,false)}};return}
+    const ans=box.querySelector('.ans'),pool=box.querySelector('.pool');
+    const check=()=>{if(pool.querySelectorAll('.tok').length)return;const got=[...ans.querySelectorAll('.tok')].map(t=>+t.dataset.i);
+      const sent=q.tk.map(t=>T(t)).join('');
+      if(got.every((v,i)=>v===i)){box.dataset.ok=1;ans.classList.add('ok');x.innerHTML=`<span class="good">○ 正解</span>　<span class="zh hz" data-say="${esc(sent)}">${esc(sent)}</span>　🔊`;speak(sent);markSolved(k,true)}
+      else{ans.classList.add('ng');x.innerHTML=`<span class="bad">× 語順がちがいます</span>　「やり直す」でもう一度`;markSolved(k,false)}};
+    box.onclick=e=>{const t=e.target.closest('.tok');if(t&&!box.dataset.ok){(t.parentNode===pool?ans:pool).appendChild(t);ans.classList.remove('ng');x.innerHTML='';check();return}
+      if(e.target.closest('.rs')&&!box.dataset.ok){[...ans.querySelectorAll('.tok')].forEach(t=>pool.appendChild(t));ans.classList.remove('ng');x.innerHTML=''}};
+  });
+}
+function setView(v){['home','lesson','ex','cp'].forEach(x=>$('#v-'+x).style.display=x===v?'block':'none');
+  document.querySelectorAll('#gtabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===({ex:'examples',cp:'compose'}[v]||'home')));$('#gtabs').style.display=v==='lesson'?'none':'flex'}
+function showHome(){cur=null;stopPlay();setView('home');renderHome();window.scrollTo(0,0)}
+// ===== 例文一覧 =====
+const EXALL=[];LESSONS.forEach((L,i)=>L.ex.forEach(e=>EXALL.push({...e,li:i,lid:L.id})));
+const flat=p=>pyMark(p).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/gi,'').toLowerCase();
+let exShown=[];
+function renderEx(){const sel=$('#exL'),cur0=sel.value;
+  sel.innerHTML='<option value="">すべての課</option>'+LESSONS.map((L,i)=>`<option value="${L.id}" ${L.id===cur0?'selected':''}>第${i+1}課　${esc(L.title)}</option>`).join('');
+  const q=$('#exQ').value.trim().toLowerCase(),qp=q.replace(/[^a-z]/g,''),lid=sel.value;
+  exShown=EXALL.filter(e=>(!lid||e.lid===lid)&&(!q||(e.s+e.t+e.j).toLowerCase().includes(q)||(qp&&flat(e.p).includes(qp))));
+  $('#exCount').textContent=`${exShown.length}文`;
+  let last=-1;$('#exList').innerHTML=exShown.length?exShown.map((e,k)=>{const h=e.li!==last?`<div class="parth">第${e.li+1}課　${esc(LESSONS[e.li].title)}　<a href="#${e.lid}">課を開く ›</a></div>`:'';last=e.li;
+    return h+`<div class="box exrow" data-k="${k}" style="padding:4px 14px;margin-bottom:6px">${exHTML(e)}</div>`}).join(''):'<div class="box empty">該当する例文はありません</div>'}
+function showEx(){cur=null;setView('ex');renderEx();window.scrollTo(0,0)}
+
+// ===== バックアップ =====
+$('#gExp').onclick=async()=>{const s=JSON.stringify(S);$('#gBk').value=s;try{await navigator.clipboard.writeText(s);toast('コピーしました')}catch(e){$('#gBk').select();toast('テキストを選択してコピーしてください')}};
+$('#gImp').onclick=()=>{try{const v=JSON.parse($('#gBk').value);if(!v||typeof v.done!=='object')throw 0;S=Object.assign(S,v);save();segs();renderHome();toast('復元しました')}catch(e){toast('データが正しくありません')}};
+// ===== エラー表示（不具合調査用） =====
+window.addEventListener('error',e=>{try{let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:30;background:#b91c1c;color:#fff;padding:8px 10px;border-radius:10px;font-size:12px;pointer-events:none';document.body.appendChild(d)}
+  d.textContent='エラー：'+(e.message||'')+' ('+(e.lineno||'')+')';d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',8000)}catch(_){}});
+// ===== 作文演習 =====
+const DICT=new Set('一下 一会儿 一共 一定 一样 一点 一点儿 一直 一直走 一般 一起 一边 七个小时 丈夫 三遍 上个月 上午 上海 上班 上网 上课 上车 上面 下个月 下午 下次 下班 下课 下车 下雨 下雪 下面 不但 不好意思 不客气 不是 不过 专业 世界 东京 东西 两年 两次 个子 中午 中国 中国人 中心 中文 中间 为了 为什么 主意 主要 习惯 书包 书店 买不到 了解 事情 于是 亲戚 什么 什么时候 今天 今年 介绍 他们 付钱 以为 以前 以后 价格 价钱 休息 会议 传感器 伤心 但是 位置 体育 体育馆 作业 作用 你好 使用 便宜 信息 信用卡 借书 假期 做完 做客 做饭 停车场 健康 儿子 儿童 先后 先生 免费 公交车 公共汽车 公司 公园 公斤 关上 关于 关心 关系 关门 兴趣 其中 其他 其实 内容 再见 写错 农村 冬天 冰箱 决定 准备 准时 凉快 减少 几乎 出去 出差 出现 出租车 分钟 刚刚 刚才 别人 别的 刮风 到处 刷卡 刷牙 前天 前面 办公室 办法 加油 加班 动物 努力 勺子 包子 包裹 北京 北京烤鸭 北方 医生 医院 午饭 半个小时 半天 半导体 博物馆 卧室 危险 即使 历史 厉害 厕所 原因 原来 原谅 厨师 厨房 去年 参加 参观 友好 反对 发烧 发现 发生 叔叔 取消 变化 变成 句子 另外 只有 只要 可乐 可以 可是 可爱 可能 右转 右边 号码 司机 吃饭 合适 同事 同学 同学们 同意 名字 后天 后来 后面 听不懂 听到 听得懂 听懂 告别 告诉 员工 周末 味道 咖啡 咖啡馆 咳嗽 哥哥 哪个 哪儿 哪里 唱歌 商场 商店 啤酒 喜欢 回复 回来 回答 因为 因此 国外 国家 国籍 图书馆 土豆 地图 地址 地方 地铁 坐下 垃圾 城市 堵车 墙上 增加 声音 复习 复杂 夏天 外卖 外国 外国人 外套 外语 外面 多久 多么 多少 夜里 大人 大学 大家 大概 大约 天气 天气预报 天空 太阳 失望 失败 头发 头疼 奇怪 女人 女儿 女孩 奶奶 好久不见 好吃 好听 好喝 好玩 好看 如果 妈妈 妹妹 妻子 姐姐 姥姥 字典 孙子 季节 学习 学会 学校 学生 孩子 安全 安静 完成 实验 宠物 客人 客厅 客户 害怕 家人 家长 容易 宾馆 宿舍 密码 寒假 对不起 对面 导游 将来 小姐 小心 小时 小说 尤其 就要 工人 工作 工作日 工厂 工程师 工资 左右 左转 左边 差不多 已经 市场 希望 带来 帮助 帮忙 常常 帽子 干净 干杯 年级 年轻 年龄 并且 幸福 广场 应该 座位 开会 开始 开心 开车 开门 弟弟 当时 当然 当然可以 影响 心情 必须 忘记 快乐 快要 快递 怀疑 怎么 怎么办 怎么样 性别 总是 情况 想到 想法 愉快 意思 意见 感兴趣 感冒 感觉 感谢 愿意 慢走 成为 成功 成绩 我们 或者 房子 房租 房间 所以 所有 手机 手表 打包 打开 打扫 打折 打电话 打算 打篮球 打车 扫码 批评 找到 技术 护士 护照 报名 报纸 抱歉 担心 拍照 拿出来 拿走 换车 排队 控制 提高 搬家 支持 收到 收拾 放假 放在 放心 故事 教室 教授 数学 数据 文化 新年 新年快乐 新闻 新鲜 方便 方向 方面 旁边 旅游 旅行 旅馆 无聊 日本 日本人 早上 早上好 早饭 时候 时间 明天 明年 明白 星星 星期 春天 春节 昨天 晚上 晚安 晚点 晚饭 普通话 景色 晴天 暑假 暖和 最后 最近 月亮 有名 有意思 有时候 有用 朋友 服务员 本子 本来 机会 机器 机器人 机场 杂志 条件 来不及 来得及 杯子 果汁 校长 根据 桌子 梦想 检查 椅子 欢迎 欢迎光临 正在 正常 每个 每天 比赛 比较 毕业 毛衣 水平 水果 水电费 汉字 汉语 汽车 沙发 没关系 没意思 没有 没问题 注意 洗手间 洗澡 洗衣机 活动 流行 测试 消息 淋湿 清楚 温度 游戏 游泳 满意 漂亮 演员 激动 火车 火车站 点菜 热情 热闹 然后 照片 照相机 照顾 熊猫 爬山 爱好 爷爷 爸爸 牛奶 牛肉 特别 特点 猪肉 环境 现在 理解 生日 生日快乐 生气 生活 生病 生词 电子邮件 电影 电影院 电梯 电脑 电视 电话 男人 男孩 画画 留学 留学生 白色 盘子 目标 相信 相同 省钱 看不见 看书 看到 看懂 看见 眼睛 眼镜 着急 睡觉 知道 短信 研究 研究生 礼物 祝贺 离开 秋天 科学 空调 突然 窗户 站起来 笔记本 第一 等等 答案 筷子 简单 篮球 米饭 系统 紧张 红绿灯 红色 练习 终于 经常 经理 经过 经验 结婚 结束 结果 继续 绿色 网站 羊肉 羡慕 翻译 老人 老师 老板 考试 而且 耳朵 聊天 联系 聪明 肚子 能力 自己 自行车 舒服 艺术 节日 节目 芯片 英语 苹果 药店 菜单 葡萄 蓝色 蔬菜 虽然 蛋糕 行李 行李箱 街道 衣服 表示 衬衫 袜子 裙子 裤子 西瓜 西红柿 要是 要求 见面 视频 觉得 解决 解释 警察 计划 认为 认真 认识 讨厌 讨论 记住 记得 记者 设计 访问 词典 语言 说话 请假 请客 请问 课文 谢谢 负责 质量 赚钱 走路 走进 起床 起来 起飞 超市 越来越 足球 跑步 路口 跳舞 踢足球 身份证 身体 车站 软件 辛苦 过去 运动 运动员 还书 还是 还有 还钱 这么 这儿 这里 进来 进步 迟到 迷路 送给 选择 遇到 那么 那儿 那里 邮件 邮局 邻居 部分 酒店 里面 重要 钥匙 钱包 铅笔 银行 锻炼 门口 问好 问题 阴天 阿姨 附近 除了 难看 难过 雨伞 零食 需要 非常 面包 面条 面试 音乐 预习 颜色 风景 飞机 食堂 餐厅 饭店 饮料 饺子 首都 香蕉 马上 马上就 骄傲 骑车 高兴 鸡肉 鸡蛋 麻烦 黄河 黄色 黑板 黑色 鼻子'.split(' '));
+function segIdx(s){const ch=[...s],out=[];let i=0;while(i<ch.length){if(!/[一-鿿]/.test(ch[i])){i++;continue}let L=Math.min(5,ch.length-i);for(;L>1;L--){const w=ch.slice(i,i+L).join('');if(DICT.has(w)&&[...w].every(c=>/[一-鿿]/.test(c)))break}out.push([i,i+L]);i+=L}return out}
+const COMP=EXALL.map((e,k)=>{const cs=[...e.s],ct=[...e.t];return{...e,key:e.lid+':'+k,tk:segIdx(e.s).map(([a,b])=>[cs.slice(a,b).join(''),ct.slice(a,b).join('')])}}).filter(c=>c.li>0&&c.tk.length>=2);
+const DIST=[['了','了'],['过','過'],['着','著'],['的','的'],['得','得'],['不','不'],['没','沒'],['在','在'],['是','是'],['很','很'],['把','把'],['被','被'],['就','就'],['才','才'],['再','再'],['又','又'],['会','會'],['给','給'],['还','還'],['都','都'],['也','也']];
+const nz=x=>String(x).replace(/[\s，。！？、,.!?；;：:"“”'‘’（）()]/g,'');
+if(!S.cs)S.cs={};if(!S.cpMode)S.cpMode='tile';if(!S.cpN)S.cpN=10;if(!S.cpSrc)S.cpSrc='rand';
+let cp=null;
+function cpSetup(){cp=null;
+  const done=LESSONS.filter(L=>S.done[L.id]).map(L=>L.id);
+  $('#cpArea').innerHTML=`<div class="box"><p class="pt" style="margin:0">日本語を見て中国語の文を作る練習です。講座の例文から出題します。</p></div>
+  <div class="box"><label class="sm">答え方</label>
+  <div class="seg" id="cpMode"><button data-v="tile">単語カードを並べる</button><button data-v="type">キーボードで入力</button></div>
+  <p class="note" style="margin:6px 0 0">「並べる」にはひっかけのカードが2枚まざります。「入力」は中国語キーボード（ピンイン入力）が必要です。</p>
+  <div class="gap"></div><label class="sm">出題範囲</label>
+  <select id="cpL"><option value="done">完了した課から（${done.length}課）</option><option value="all">すべての課</option>${LESSONS.map((L,i)=>`<option value="${L.id}">第${i+1}課　${esc(L.title)}</option>`).join('')}</select>
+  <div class="gap"></div><label class="sm">問題数</label>
+  <div class="seg" id="cpN">${[5,10,20].map(n=>`<button data-v="${n}">${n}問</button>`).join('')}</div>
+  <div class="gap"></div><label class="sm">出題順</label>
+  <div class="seg" id="cpSrc"><button data-v="rand">ランダム</button><button data-v="weak">間違えた文を優先</button></div></div>
+  <button class="btn full" id="cpGo">作文を始める</button>`;
+  const sg=()=>{[['#cpMode',S.cpMode],['#cpN',S.cpN],['#cpSrc',S.cpSrc]].forEach(([id,v])=>document.querySelectorAll(id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v))))};sg();
+  $('#cpL').value=S.cpL&&($('#cpL').querySelector(`option[value="${S.cpL}"]`))?S.cpL:(done.length?'done':'all');
+  [['#cpMode','cpMode',x=>x],['#cpN','cpN',Number],['#cpSrc','cpSrc',x=>x]].forEach(([id,k,f])=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=f(b.dataset.v);save();sg()});
+  $('#cpGo').onclick=cpStart;
+  palSay('c',['我们来写句子吧！','我們來寫句子吧！','wǒmen lái xiě jùzi ba','文を作ってみよう！習った文法を思い出してね'],null,'wink');
+}
+function cpStart(){S.cpL=$('#cpL').value;save();
+  let pool=COMP.filter(c=>S.cpL==='all'?true:S.cpL==='done'?S.done[c.lid]:c.lid===S.cpL);
+  if(!pool.length){toast('完了した課がまだありません。範囲を「すべての課」にしてください');return}
+  pool=shuffle(pool.slice());
+  if(S.cpSrc==='weak'){const sc=c=>{const r=S.cs[c.key];return r?(r.n-r.ok)/r.n+(r.last===0?1:0):-.5};pool.sort((a,b)=>sc(b)-sc(a))}
+  cp={qs:pool.slice(0,S.cpN),i:0,score:0,miss:[],state:'ask'};cpRender();
+}
+function cpRecord(c,ok){const r=S.cs[c.key]||{n:0,ok:0};r.n++;if(ok)r.ok++;r.last=ok?1:0;S.cs[c.key]=r;save();
+  if(ok){cp.score++;palSay('c',pick(PL.ok),'hop','happy')}else{cp.miss.push(c);palSay('c',pick(PL.ng),'sad','cry')}}
+function cpAnswerHTML(c){const z=T(c);return`<div class="exi" data-say="${esc(z)}" style="padding-right:40px"><div class="zh exs">${esc(z)}</div><div class="py exp">${pyHTML(c.p)}</div><span class="exsp" aria-hidden="true">🔊</span></div>`}
+function cpRender(){const A=$('#cpArea');
+  if(cp.i>=cp.qs.length){const r=cp.score/cp.qs.length;
+    palSay('c',r===1?['满分！','滿分！','mǎnfēn','全問正解！作文もばっちりだね']:r>=.6?['很棒！','很棒！','hěn bàng','いい調子！間違えた文はもう一回やってみよう']:['加油！','加油！','jiāyóu','作文は難しいよね。間違えた文を優先して繰り返そう'],r>=.6?'hop':null,r===1?'surprise':r>=.6?'happy':'pout');
+    A.innerHTML=`<div class="box empty"><div style="font-size:44px;font-weight:700">${cp.score} / ${cp.qs.length}</div>
+    ${cp.miss.length?`<p class="note">間違えた文</p><div style="text-align:left">${cp.miss.map(c=>`<div class="exj" style="margin-top:8px">${esc(c.j)}</div>${cpAnswerHTML(c)}`).join('')}</div>`:'<p>全問正解！</p>'}
+    <div style="height:12px"></div><button class="btn" id="cpAgain">同じ設定でもう一度</button><div style="height:8px"></div><button class="btn ghost" id="cpSet">設定を変える</button></div>`;
+    $('#cpAgain').onclick=cpStart;$('#cpSet').onclick=cpSetup;return}
+  const c=cp.qs[cp.i],L=LESSONS[c.li];
+  if(!c._pool){const ans=c.tk.map(t=>t[0]).join('');const ds=shuffle(DIST.filter(d=>!ans.includes(d[0]))).slice(0,2);
+    let order;do{order=shuffle(c.tk.map((t,i)=>({t,i})).concat(ds.map(t=>({t,i:-1}))))}while(c.tk.length>1&&order.filter(o=>o.i>=0).every((o,k)=>o.i===k));c._pool=order}
+  A.innerHTML=`<div class="bar"><i style="width:${cp.i/cp.qs.length*100}%"></i></div>
+  <div class="box"><div class="note">${cp.i+1} / ${cp.qs.length}　第${c.li+1}課 ${esc(L.title)}</div>
+  <div class="cpq">${esc(c.j)}</div>
+  <button class="btn ghost" id="cpHint" style="padding:6px 12px;font-size:13px">ヒント：ピンインを見る</button><div class="py cphint" id="cpHintTx" style="display:none">${pyHTML(c.p)}</div></div>
+  ${S.cpMode==='tile'?`<div class="box"><div class="ans" id="cpAns"></div><div class="pool" id="cpPool">${c._pool.map((o,k)=>`<button class="tok zh" data-k="${k}">${esc(T(o.t))}</button>`).join('')}</div></div>`
+   :`<div class="box"><input type="text" class="zh" id="cpIn" placeholder="中国語で入力" autocomplete="off" style="font-size:20px"></div>`}
+  <div class="row cpbar" id="cpBtns"><button class="btn" id="cpCheck" style="flex:2">答え合わせ</button><button class="btn ghost" id="cpGive" style="flex:1">わからない</button></div>
+  <div id="cpRes"></div>`;
+  $('#cpHint').onclick=()=>{$('#cpHintTx').style.display='block';$('#cpHint').style.display='none'};
+  if(S.cpMode==='tile'){const ans=$('#cpAns'),pool=$('#cpPool');
+    $('#v-cp').querySelector('.box:nth-of-type(2)')&&0;
+    [ans,pool].forEach(el=>el.onclick=e=>{const t=e.target.closest('.tok');if(!t||cp.state!=='ask')return;(t.parentNode===pool?ans:pool).appendChild(t);ans.classList.remove('ng')})}
+  else{const inp=$('#cpIn');inp.onkeydown=e=>{if((e.key==='Enter'||e.keyCode===13)&&!e.isComposing){e.preventDefault();$('#cpCheck').click()}}}
+  cp.state='ask';
+  $('#cpCheck').onclick=()=>{if(cp.state!=='ask'){return}
+    if(S.cpMode==='tile'){const got=[...$('#cpAns').querySelectorAll('.tok')].map(t=>T(c._pool[+t.dataset.k].t)).join('');
+      if(!got){toast('カードをタップして文を作ってください');return}
+      if(nz(got)===nz(T(c)))cpFinish(c,true,'');else{$('#cpAns').classList.add('ng');judge(got)}}
+    else{const inp=$('#cpIn');cp.state='busy';
+      try{inp.blur();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()}catch(e){}
+      setTimeout(()=>{const v=inp.value.trim();if(!v){cp.state='ask';toast('中国語を入力してください');return}
+        inp.readOnly=true;cp.state='ask';
+        if(nz(v)===nz(c.s)||nz(v)===nz(c.t))cpFinish(c,true,'');else judge(v)},250)}};
+  function judge(v){cp.state='judge';$('#cpRes').innerHTML=`<div class="box"><div class="bad">お手本と違います</div><div class="note" style="margin-top:6px">あなたの答え：<span class="zh" style="font-size:18px;color:var(--ink)">${esc(v)}</span></div><div class="note" style="margin-top:8px">お手本</div>${cpAnswerHTML(c)}<p class="note" style="margin-bottom:0">言い方が違うだけで意味が合っていれば「合っていた」を押してください。</p></div>`;
+    $('#cpBtns').innerHTML=`<button class="btn" id="cpJok" style="flex:1">合っていた</button><button class="btn ghost" id="cpJng" style="flex:1">間違えた</button>`;
+    $('#cpJok').onclick=()=>cpFinish(c,true,'',true);$('#cpJng').onclick=()=>cpFinish(c,false,'',true);showRes()}
+  $('#cpGive').onclick=()=>{if(cp.state==='ask')cpFinish(c,false,'')};
+}
+function cpFinish(c,ok,extra,judged){cp.state='done';cpRecord(c,ok);if(S.cpMode==='tile')$('#cpAns').classList.add(ok?'ok':'ng');
+  $('#cpRes').innerHTML=`<div class="box"><div class="${ok?'good':'bad'}">${ok?'○ 正解':'× 不正解'}</div>${extra}<div class="note" style="margin-top:8px">お手本</div>${cpAnswerHTML(c)}<a class="note" href="#${c.lid}">この文法を復習する（第${c.li+1}課）›</a></div>`;
+  $('#cpBtns').innerHTML=`<button class="btn full" id="cpNext">次へ</button>`;showRes();$('#cpNext').onclick=()=>{cp.i++;cpRender();window.scrollTo(0,0)}}
+function showRes(){const b=$('#cpBtns');if(!b)return;if(S.cpMode==='type')setTimeout(()=>{try{b.scrollIntoView({block:'center'})}catch(e){}},400);else b.scrollIntoView({block:'center'})}
+function showCp(){cur=null;stopPlay();setView('cp');if(!cp)cpSetup();else cpRender();window.scrollTo(0,0)}
+
+let playing=false;
+function stopPlay(){playing=false;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.exrow.now').forEach(x=>x.classList.remove('now'))}
+function playFrom(k){if(!playing||k>=exShown.length){stopPlay();return}
+  document.querySelectorAll('.exrow.now').forEach(x=>x.classList.remove('now'));const row=document.querySelector(`.exrow[data-k="${k}"]`);if(row){row.classList.add('now');row.scrollIntoView({block:'center',behavior:'smooth'})}
+  const u=new SpeechSynthesisUtterance(T(exShown[k]));u.lang=S.voice||'zh-CN';u.rate=.8;if(zhVoice)u.voice=zhVoice;
+  u.onend=()=>setTimeout(()=>playFrom(k+1),700);u.onerror=()=>stopPlay();speechSynthesis.speak(u)}
+$('#playAll').onclick=()=>{if(!hasTTS()||!zhVoice){noTTS(exShown[0]?T(exShown[0]):'你好');return}stopPlay();playing=true;playFrom(0)};
+$('#stopAll').onclick=stopPlay;
+$('#exQ').oninput=()=>{stopPlay();renderEx()};$('#exL').onchange=()=>{stopPlay();renderEx()};
+function route(){const h=location.hash.slice(1);if(h==='compose')showCp();else if(h==='examples')showEx();else if(h&&h!=='home'&&LESSONS.some(L=>L.id===h)){stopPlay();openLesson(h)}else showHome()}
+window.addEventListener('hashchange',route);
+$('#backBtn').onclick=()=>{location.hash='home'};
+
+// ===== 設定UI =====
+function segs(){document.querySelectorAll('#scrSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.script));
+  document.querySelectorAll('#pySeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===S.showPy));
+  $('#voiceSel').value=S.voice;document.body.classList.toggle('trad',S.script==='t');$('#logo').textContent=S.script==='t'?'語法':'语法'}
+function rerender(){segs();if(cur){solved=new Set();renderLesson()}else if(location.hash==='#examples'){stopPlay();renderEx()}else if(location.hash==='#compose'){if(cp&&cp.qs)cpRender();else cpSetup()}else renderHome()}
+$('#scrSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.script=b.dataset.s;save();rerender()};
+$('#pySeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.showPy=b.dataset.v==='1';save();rerender()};
+$('#voiceSel').onchange=e=>{S.voice=e.target.value;save();pickVoice();speak(S.script==='t'?'你好，我是陳思琪。':'你好，我是陈思琪。')};
+segs();route();
+
+</script>
+<script>try{localStorage.setItem('zhLastApp','grammar.html')}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

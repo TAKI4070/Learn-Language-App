@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国語単語トレーナー</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f5d9b">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9;--card:#fff;--ink:#1f2a37;--sub:#6b7280;--line:#e1e6ee;
+  --accent:#2f5d9b;--accent2:#a8711a;--bad:#b91c1c;--good:#15803d;--soft:#eef3fa;
+  --t1:#d9363e;--t2:#d97706;--t3:#2f9e44;--t4:#1971c2;--t5:#868e96;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#13161c;--card:#1d2129;--ink:#eceff3;--sub:#9aa3ae;--line:#2c323c;--accent:#7fb0f0;--accent2:#f2c14e;--soft:#1f2836;--bad:#f87171;--good:#4ade80;
+  --t1:#ff6b6b;--t2:#ffa94d;--t3:#69db7c;--t4:#74c0fc;--t5:#adb5bd}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.zh{font-family:"Noto Sans SC","Noto Sans JP",sans-serif}
+body.trad .zh{font-family:"Noto Sans TC","Noto Sans JP",sans-serif}
+.py{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hwrap{max-width:720px;margin:0 auto;padding:12px 16px 0}
+h1{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h1 .zh{color:var(--accent);font-size:20px;font-weight:700}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:1;min-width:64px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:10px 6px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--accent);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px}
+.panel{display:none}.panel.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.sm{font-size:13px;color:var(--sub);display:block;margin-bottom:6px}
+select,input[type=text]{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.btn{font:inherit;font-size:15px;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.btn{color:#10233f}}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.full{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--sub)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);color:var(--sub);font:inherit;font-size:14px;padding:10px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.gap{height:12px}
+/* flashcard */
+.fc{min-height:300px;padding-top:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;user-select:none}
+.fc .big{font-size:60px;line-height:1.3;font-weight:500}
+.fc .bigja{font-size:28px;font-weight:700}
+.fc .pyl{font-size:22px;margin-top:6px;letter-spacing:.02em}
+.fc .alt{font-size:15px;color:var(--sub);margin-top:4px}
+.fc .mean{font-size:22px;margin-top:8px;font-weight:500}
+.fc .hint{font-size:13px;color:var(--sub);margin-top:18px}
+.fc .cat{position:absolute;top:12px;left:14px;font-size:12px;color:var(--sub)}
+.fc .prog{position:absolute;top:12px;right:14px;font-size:12px;color:var(--sub)}
+.spkbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:0 0 16px;border:2px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 10%,var(--card));color:var(--ink);border-radius:14px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;user-select:none;touch-action:manipulation}
+.spkbig span{font-size:24px}
+.spkbig:active{transform:scale(.98)}
+.spk{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;margin-top:12px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate button{border:0;border-radius:10px;padding:12px 4px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#fff}
+.rate small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.r0{background:#b91c1c}.r1{background:#c2410c}.r2{background:#15803d}.r3{background:#0f766e}
+/* example */
+.ex{margin-top:16px;padding:12px 14px;background:var(--soft);border-radius:12px;text-align:left;width:100%}
+.ex .s{font-size:21px;line-height:1.6}
+.ex .r{font-size:14px;line-height:1.6}
+.ex .j{font-size:14px;margin-top:2px}
+mark{background:none;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent)}
+.ex .r mark{color:inherit;border-color:var(--accent2)}
+.blank{color:var(--accent);font-weight:700}
+/* quiz */
+.qq{text-align:center;padding:22px 8px}
+.qq .big{font-size:52px;font-weight:500;line-height:1.3}
+.qq .bigja{font-size:26px;font-weight:700}
+.qq .bigpy{font-size:30px;font-weight:600}
+.sent{font-size:26px;line-height:1.6}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:14px;font:inherit;font-size:17px;cursor:pointer}
+.opt.zh{font-size:24px}
+.opt.pyo{font-size:22px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.opt.sent2{font-size:15px}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.opt.ng{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt .r{display:block;font-size:13px;color:var(--sub);font-family:"Noto Sans JP",sans-serif;margin-top:2px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* list */
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.wl .t{font-size:22px;min-width:84px}
+.wl .m{flex:1;font-size:14px;min-width:0}
+.wl .m small{display:block;font-size:13px}
+.wl small.exl{color:var(--sub);font-size:14px;margin-top:2px;cursor:pointer}
+.dots{display:flex;gap:2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--accent2)}
+.ib{border:0;background:none;font-size:18px;cursor:pointer;padding:6px;color:var(--ink)}
+.empty{color:var(--sub);text-align:center;padding:30px 10px}
+.note{font-size:13px;color:var(--sub);line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+#ttsBox{display:none;position:fixed;left:12px;right:12px;top:10px;max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:10}
+#ttsBox.on{display:block}
+#ttsBox a{display:block;color:var(--accent);font-weight:700;margin-top:4px}
+#ttsBox .ib{position:absolute;top:4px;right:6px;font-size:14px}
+textarea{width:100%;min-height:90px;font:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{color:#10233f}}
+/* パートナー（思琪） */
+.pal{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.pal .mav{width:60px;height:60px;border-radius:50%;flex:none;border:2px solid var(--accent);background:#e6edf6;overflow:hidden;cursor:pointer}
+.pal.home{align-items:center;margin-bottom:14px}
+.pal.home .mav{width:112px;height:130px;border-radius:14px;border:0}
+.bub{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;flex:1;min-height:52px}
+.bub:before{content:'';position:absolute;left:-7px;top:18px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.pal.home .bub:before{top:calc(50% - 6px)}
+.bname{font-size:11px;color:var(--accent);font-weight:700}
+.bzh{font-size:18px;font-weight:500;cursor:pointer;line-height:1.5}
+.bpy{font-size:13px;color:var(--accent2)}
+.bja{font-size:13px;color:var(--sub);line-height:1.6;margin-top:2px}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
+@keyframes sad{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(5deg)}}
+@keyframes pop{0%{transform:scale(.95);opacity:.6}100%{transform:scale(1);opacity:1}}
+.hop{animation:hop .6s}.sad{animation:sad .6s}.pop{animation:pop .25s}
+.msv{width:100%;height:100%;display:block}
+.msv .p{transition:opacity .15s,transform .25s;transform-box:fill-box;transform-origin:center}
+.msv .hb{transform-box:view-box;transform-origin:80px 40px;animation:mhs 4s ease-in-out .35s infinite}
+.msv .hd{transform-box:view-box;transform-origin:80px 124px;animation:msw 4s ease-in-out infinite}
+.msv .bd{transform-box:view-box;transform-origin:80px 180px;animation:mbr 3.2s ease-in-out infinite}
+.msv .pt{transform-box:view-box;transform-origin:97px 106px;animation:mpt 4s ease-in-out .5s infinite}
+@keyframes msw{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes mhs{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+@keyframes mbr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes mpt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.msv .hb,.msv .hd,.msv .bd,.msv .pt{animation:none}}
+.msv .hapL,.msv .hapR,.msv .mOpen,.msv .mO,.msv .mSad,.msv .mPout,.msv .mTalk,.msv .tears{opacity:0}
+.msv .blush{opacity:.45}
+.ex-smile .eyeL,.ex-smile .eyeR,.ex-smile .mSmile{opacity:0}.ex-smile .hapL,.ex-smile .hapR,.ex-smile .mOpen{opacity:1}
+.ex-surprise .eyeL,.ex-surprise .eyeR{transform:scale(1.22)}.ex-surprise .brL,.ex-surprise .brR{transform:translateY(-3px)}.ex-surprise .mSmile{opacity:0}.ex-surprise .mO{opacity:1}
+.ex-sad .brL{transform:rotate(-14deg) translateY(1px)}.ex-sad .brR{transform:rotate(14deg) translateY(1px)}.ex-sad .mSmile{opacity:0}.ex-sad .mSad,.ex-sad .tears{opacity:1}.ex-sad .eyeL,.ex-sad .eyeR{transform:translateY(1.2px)}
+.ex-pout .brL{transform:rotate(14deg) translateY(1.5px)}.ex-pout .brR{transform:rotate(-14deg) translateY(1.5px)}.ex-pout .eyeL,.ex-pout .eyeR{transform:scaleY(.72)}.ex-pout .mSmile{opacity:0}.ex-pout .mPout{opacity:1}.ex-pout .blush{opacity:.85}
+.ex-wink .eyeR{opacity:0}.ex-wink .hapR{opacity:1}
+.ex-shy .blush{opacity:1;transform:scale(1.25)}.ex-shy .eyeL,.ex-shy .eyeR{transform:translate(-1.5px,1.5px)}
+.msv.blink .eyeL,.msv.blink .eyeR{transform:scaleY(.1)!important}
+.msv.mo .mTalk{opacity:1!important}.msv.mo .mSmile,.msv.mo .mOpen,.msv.mo .mO,.msv.mo .mSad,.msv.mo .mPout{opacity:0!important}
+.appsw{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1><span class="zh" id="logo">汉语</span> 中国語単語トレーナー<a class="appsw" href="grammar.html">文法講座 ›</a></h1>
+  <nav id="nav">
+    <button data-p="home" class="on">ホーム</button>
+    <button data-p="cards">カード</button>
+    <button data-p="quiz">クイズ</button>
+    <button data-p="list">単語帳</button>
+    <button data-p="mine">追加</button>
+  </nav>
+</div></header>
+
+<main>
+<section class="panel on" id="p-home">
+  <div class="pal home" id="pal-h" style="display:none"><div class="mav" role="img" aria-label="思琪"></div><div class="bub"><div class="bname">思琪（スーチー）</div><div class="bzh zh"></div><div class="bpy py"></div><div class="bja"></div></div></div>
+  <div class="box">
+    <div class="stats">
+      <div class="stat"><b id="sDue">0</b><span>今日の復習</span></div>
+      <div class="stat"><b id="sLearn">0</b><span>学習中</span></div>
+      <div class="stat"><b id="sMaster">0</b><span>定着</span></div>
+    </div>
+    <div class="bar" style="margin:14px 0 4px"><i id="sBar" style="width:0"></i></div>
+    <div class="note" id="sTotal"></div>
+  </div>
+  <div class="box">
+    <label class="sm">カテゴリ（複数選択可・未選択ならすべて）</label>
+    <div class="chips" id="catChips"></div>
+  </div>
+  <div class="box">
+    <label class="sm">単語セット</label>
+    <div class="seg" id="setSeg"><button data-s="basic">基本（336語）</button><button data-s="hsk">HSK3級レベル（約1000語）</button></div>
+    <div class="gap"></div>
+    <label class="sm">字体</label>
+    <div class="seg" id="scrSeg"><button data-s="s">簡体字</button><button data-s="t">繁體字</button></div>
+    <div class="gap"></div>
+    <label class="sm">出題の向き</label>
+    <div class="seg" id="dirSeg"><button data-d="zh">中国語 → 意味</button><button data-d="ja">意味 → 中国語</button></div>
+    <div class="gap"></div>
+    <label class="sm">音声</label>
+    <select id="voiceSel"><option value="zh-CN">普通話（中国大陸）</option><option value="zh-TW">國語（台湾）</option></select>
+    <div class="gap"></div>
+    <label class="sm">1回の新出単語数</label>
+    <select id="newPer"><option>5</option><option>10</option><option>15</option><option>20</option></select>
+    <div class="gap"></div>
+    <label class="sm">カードの表面にピンインを表示</label>
+    <div class="seg" id="pyfSeg"><button data-v="0">表示しない</button><button data-v="1">表示する</button></div>
+    <div class="gap"></div>
+    <label class="sm">漢字も声調で色分け</label>
+    <div class="seg" id="hzcSeg"><button data-v="0">しない</button><button data-v="1">する</button></div>
+    <div class="legend"><span class="t1 py">1声 ā</span><span class="t2 py">2声 á</span><span class="t3 py">3声 ǎ</span><span class="t4 py">4声 à</span><span class="t5 py">軽声 a</span></div>
+    <div class="gap"></div>
+    <label class="sm">学習パートナー</label>
+    <div class="seg" id="palSeg"><button data-m="1">思琪を表示</button><button data-m="0">表示しない</button></div>
+  </div>
+  <button class="btn full" id="goCards">フラッシュカードを始める</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost full" id="goQuiz">4択クイズ（声調・例文・聞き取りなど）</button>
+  <p class="note" style="margin-top:16px">復習のタイミングは間隔反復で自動調整されます。進捗はこのブラウザに保存されます。<br>ピンインの「一」「不」は実際に読む声調（変調後）で表記しています。3声の連続による変調は表記していません。<br>繁體字は字形の切り替えです（台湾特有の言い回しへの置き換えはしていません）。</p>
+</section>
+
+<section class="panel" id="p-cards">
+  <div class="pal" id="pal-c" style="display:none"><div class="mav" role="img" aria-label="思琪"></div><div class="bub"><div class="bname">思琪（スーチー）</div><div class="bzh zh"></div><div class="bpy py"></div><div class="bja"></div></div></div>
+  <div id="cardArea"></div>
+</section>
+
+<section class="panel" id="p-quiz">
+  <div class="pal" id="pal-q" style="display:none"><div class="mav" role="img" aria-label="思琪"></div><div class="bub"><div class="bname">思琪（スーチー）</div><div class="bzh zh"></div><div class="bpy py"></div><div class="bja"></div></div></div>
+  <div id="quizArea"></div>
+</section>
+
+<section class="panel" id="p-list">
+  <div class="box">
+    <input type="text" id="q" placeholder="検索（漢字・ピンイン・意味）">
+    <div style="height:10px"></div>
+    <select id="listCat"></select>
+  </div>
+  <div class="box" style="padding:6px 12px"><ul class="wl" id="wl"></ul></div>
+</section>
+
+<section class="panel" id="p-mine">
+  <div class="box">
+    <p class="note" style="margin-top:0">教科書で出てきた単語を追加すると、カードとクイズに「マイ単語」として出題されます。ピンインは「ni3 hao3」のような数字式でも「nǐ hǎo」でも入力できます。</p>
+    <label class="sm">簡体字</label><input type="text" id="aS" class="zh" placeholder="例：语言">
+    <div style="height:10px"></div>
+    <label class="sm">繁體字（任意・同じなら空欄）</label><input type="text" id="aT" class="zh" placeholder="例：語言">
+    <div style="height:10px"></div>
+    <label class="sm">ピンイン</label><input type="text" id="aP" placeholder="例：yu3 yan2">
+    <div style="height:10px"></div>
+    <label class="sm">意味</label><input type="text" id="aJ" placeholder="例：言語">
+    <div style="height:10px"></div>
+    <label class="sm">例文（任意・単語を含む文）</label><input type="text" id="aEs" class="zh" placeholder="例：中文是很有意思的语言。">
+    <div style="height:10px"></div>
+    <label class="sm">例文の意味（任意）</label><input type="text" id="aEj" placeholder="例：中国語はおもしろい言語です。">
+    <div style="height:14px"></div>
+    <button class="btn full" id="addBtn">追加する</button>
+  </div>
+  <div class="box">
+    <label class="sm">まとめて追加（1行に「簡体字,繁體字,ピンイン,意味」※繁體字は空欄可）</label>
+    <textarea id="bulk" class="zh" placeholder="语言,語言,yu3 yan2,言語&#10;地图,地圖,di4 tu2,地図"></textarea>
+    <div style="height:10px"></div>
+    <button class="btn ghost full" id="bulkBtn">まとめて追加</button>
+  </div>
+  <div class="box">
+    <label class="sm">バックアップ（進捗とマイ単語）</label>
+    <div class="row">
+      <button class="btn ghost" id="expBtn" style="flex:1">コピー</button>
+      <button class="btn ghost" id="impBtn" style="flex:1">貼り付けて復元</button>
+    </div>
+    <div style="height:10px"></div>
+    <textarea id="bk" placeholder="ここに表示／貼り付け"></textarea>
+    <div style="height:10px"></div>
+    <button class="btn ghost full" id="resetBtn" style="color:var(--bad)">進捗をリセット</button>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<div id="ttsBox"></div>
+
+<script>
+// ===== 単語データ [カテゴリ|簡体|繁體(=は同じ)|ピンイン(数字式)|意味] =====
+const RAW=`基本|你好|=|ni3 hao3|こんにちは
+基本|谢谢|謝謝|xie4 xie5|ありがとう
+基本|不客气|不客氣|bu2 ke4 qi5|どういたしまして
+基本|对不起|對不起|dui4 bu5 qi3|ごめんなさい
+基本|没关系|沒關係|mei2 guan1 xi5|大丈夫です・かまいません
+基本|再见|再見|zai4 jian4|さようなら
+基本|是|=|shi4|〜である／はい
+基本|不是|=|bu2 shi4|〜ではない／いいえ
+基本|好|=|hao3|良い／OK
+基本|请|請|qing3|どうぞ／〜してください
+基本|欢迎|歡迎|huan1 ying2|ようこそ・歓迎する
+基本|名字|=|ming2 zi5|名前
+基本|认识|認識|ren4 shi5|知り合う
+基本|懂|=|dong3|わかる（理解する）
+基本|知道|=|zhi1 dao5|知っている
+基本|可以|=|ke3 yi3|〜してよい／できる
+基本|加油|=|jia1 you2|がんばれ
+基本|麻烦|麻煩|ma2 fan5|面倒／手間をかける
+基本|请问|請問|qing3 wen4|お尋ねします
+基本|早上好|=|zao3 shang5 hao3|おはよう
+基本|晚安|=|wan3 an1|おやすみ
+人|我|=|wo3|私
+人|你|=|ni3|あなた
+人|他|=|ta1|彼
+人|她|=|ta1|彼女
+人|我们|我們|wo3 men5|私たち
+人|他们|他們|ta1 men5|彼ら
+人|人|=|ren2|人
+人|朋友|=|peng2 you5|友達
+人|爸爸|=|ba4 ba5|お父さん
+人|妈妈|媽媽|ma1 ma5|お母さん
+人|哥哥|=|ge1 ge5|兄
+人|姐姐|=|jie3 jie5|姉
+人|弟弟|=|di4 di5|弟
+人|妹妹|=|mei4 mei5|妹
+人|孩子|=|hai2 zi5|子ども
+人|家人|=|jia1 ren2|家族
+人|老师|老師|lao3 shi1|先生
+人|学生|學生|xue2 sheng1|学生
+人|医生|醫生|yi1 sheng1|医者
+人|同事|=|tong2 shi4|同僚
+人|男人|=|nan2 ren2|男性
+人|女人|=|nv3 ren2|女性
+人|中国人|中國人|zhong1 guo2 ren2|中国人
+人|日本人|=|ri4 ben3 ren2|日本人
+数字|零|=|ling2|0
+数字|一|=|yi1|1
+数字|二|=|er4|2
+数字|三|=|san1|3
+数字|四|=|si4|4
+数字|五|=|wu3|5
+数字|六|=|liu4|6
+数字|七|=|qi1|7
+数字|八|=|ba1|8
+数字|九|=|jiu3|9
+数字|十|=|shi2|10
+数字|两|兩|liang3|2つ（数量）
+数字|百|=|bai3|百
+数字|千|=|qian1|千
+数字|万|萬|wan4|万
+数字|块|塊|kuai4|元（口語の通貨単位）
+数字|个|個|ge4|〜個（量詞）
+数字|几|幾|ji3|いくつ（10未満）
+時間|今天|=|jin1 tian1|今日
+時間|明天|=|ming2 tian1|明日
+時間|昨天|=|zuo2 tian1|昨日
+時間|现在|現在|xian4 zai4|今
+時間|早上|=|zao3 shang5|朝
+時間|中午|=|zhong1 wu3|昼
+時間|晚上|=|wan3 shang5|夜
+時間|星期|=|xing1 qi1|週・曜日
+時間|月|=|yue4|月
+時間|年|=|nian2|年
+時間|小时|小時|xiao3 shi2|〜時間
+時間|分钟|分鐘|fen1 zhong1|〜分間
+時間|点|點|dian3|〜時
+時間|时候|時候|shi2 hou5|〜のとき
+時間|每天|=|mei3 tian1|毎日
+時間|以后|以後|yi3 hou4|以後・将来
+時間|已经|已經|yi3 jing1|すでに
+時間|还|還|hai2|まだ／さらに
+時間|常常|=|chang2 chang2|よく（しばしば）
+時間|周末|週末|zhou1 mo4|週末
+食べ物|饭|飯|fan4|ご飯・食事
+食べ物|米饭|米飯|mi3 fan4|ご飯（白米）
+食べ物|水|=|shui3|水
+食べ物|茶|=|cha2|お茶
+食べ物|咖啡|=|ka1 fei1|コーヒー
+食べ物|牛奶|=|niu2 nai3|牛乳
+食べ物|啤酒|=|pi2 jiu3|ビール
+食べ物|菜|=|cai4|料理・野菜
+食べ物|面条|麵條|mian4 tiao2|麺
+食べ物|饺子|餃子|jiao3 zi5|ギョーザ
+食べ物|包子|=|bao1 zi5|中華まん
+食べ物|鸡蛋|雞蛋|ji1 dan4|卵
+食べ物|鸡肉|雞肉|ji1 rou4|鶏肉
+食べ物|猪肉|豬肉|zhu1 rou4|豚肉
+食べ物|牛肉|=|niu2 rou4|牛肉
+食べ物|鱼|魚|yu2|魚
+食べ物|水果|=|shui3 guo3|果物
+食べ物|苹果|蘋果|ping2 guo3|リンゴ
+食べ物|西瓜|=|xi1 gua1|スイカ
+食べ物|好吃|=|hao3 chi1|（食べ物が）おいしい
+食べ物|好喝|=|hao3 he1|（飲み物が）おいしい
+食べ物|辣|=|la4|辛い
+食べ物|甜|=|tian2|甘い
+食べ物|酸|=|suan1|酸っぱい
+食べ物|咸|鹹|xian2|しょっぱい
+食べ物|早饭|早飯|zao3 fan4|朝ご飯
+食べ物|菜单|菜單|cai4 dan1|メニュー
+動詞|吃|=|chi1|食べる
+動詞|喝|=|he1|飲む
+動詞|去|=|qu4|行く
+動詞|来|來|lai2|来る
+動詞|看|=|kan4|見る・読む
+動詞|听|聽|ting1|聞く
+動詞|说|說|shuo1|話す
+動詞|读|讀|du2|読む（音読）
+動詞|写|寫|xie3|書く
+動詞|买|買|mai3|買う
+動詞|卖|賣|mai4|売る
+動詞|做|=|zuo4|する・作る
+動詞|睡觉|睡覺|shui4 jiao4|寝る
+動詞|起床|=|qi3 chuang2|起きる
+動詞|工作|=|gong1 zuo4|働く・仕事
+動詞|学习|學習|xue2 xi2|勉強する
+動詞|教|=|jiao1|教える
+動詞|喜欢|喜歡|xi3 huan5|好き
+動詞|爱|愛|ai4|愛する
+動詞|想|=|xiang3|〜したい／思う
+動詞|要|=|yao4|欲しい／〜するつもり
+動詞|有|=|you3|ある・持っている
+動詞|在|=|zai4|〜にいる・ある
+動詞|住|=|zhu4|住む
+動詞|坐|=|zuo4|座る・（乗り物に）乗る
+動詞|走|=|zou3|歩く・出発する
+動詞|跑|=|pao3|走る
+動詞|开|開|kai1|開ける・運転する
+動詞|关|關|guan1|閉める・消す
+動詞|等|=|deng3|待つ
+動詞|给|給|gei3|あげる・〜に
+動詞|用|=|yong4|使う
+動詞|帮|幫|bang1|手伝う
+動詞|找|=|zhao3|探す
+動詞|问|問|wen4|尋ねる
+動詞|回答|=|hui2 da2|答える
+動詞|回|=|hui2|帰る・戻る
+動詞|到|=|dao4|着く・〜まで
+動詞|开始|開始|kai1 shi3|始める・始まる
+動詞|打电话|打電話|da3 dian4 hua4|電話をかける
+動詞|玩|=|wan2|遊ぶ
+動詞|洗澡|=|xi3 zao3|お風呂に入る
+動詞|忘|=|wang4|忘れる
+動詞|记得|記得|ji4 de5|覚えている
+動詞|觉得|覺得|jue2 de5|〜と思う・感じる
+動詞|会|會|hui4|（習得して）できる
+動詞|能|=|neng2|（能力・条件的に）できる
+動詞|休息|=|xiu1 xi5|休む
+動詞|旅游|旅遊|lv3 you2|旅行する
+形容詞|大|=|da4|大きい
+形容詞|小|=|xiao3|小さい
+形容詞|多|=|duo1|多い
+形容詞|少|=|shao3|少ない
+形容詞|热|熱|re4|暑い・熱い
+形容詞|冷|=|leng3|寒い・冷たい
+形容詞|贵|貴|gui4|（値段が）高い
+形容詞|便宜|=|pian2 yi5|安い
+形容詞|新|=|xin1|新しい
+形容詞|旧|舊|jiu4|古い
+形容詞|难|難|nan2|難しい
+形容詞|容易|=|rong2 yi4|簡単
+形容詞|快|=|kuai4|速い
+形容詞|慢|=|man4|遅い
+形容詞|远|遠|yuan3|遠い
+形容詞|近|=|jin4|近い
+形容詞|高|=|gao1|高い（背・高さ）
+形容詞|长|長|chang2|長い
+形容詞|短|=|duan3|短い
+形容詞|漂亮|=|piao4 liang5|きれい
+形容詞|可爱|可愛|ke3 ai4|かわいい
+形容詞|干净|乾淨|gan1 jing4|清潔な
+形容詞|忙|=|mang2|忙しい
+形容詞|累|=|lei4|疲れた
+形容詞|对|對|dui4|正しい
+形容詞|错|錯|cuo4|間違っている
+形容詞|重要|=|zhong4 yao4|重要な
+形容詞|有意思|=|you3 yi4 si5|おもしろい
+形容詞|厉害|厲害|li4 hai5|すごい
+気持ち|高兴|高興|gao1 xing4|嬉しい
+気持ち|开心|開心|kai1 xin1|楽しい
+気持ち|难过|難過|nan2 guo4|悲しい・つらい
+気持ち|生气|生氣|sheng1 qi4|怒る
+気持ち|饿|餓|e4|お腹がすいた
+気持ち|饱|飽|bao3|お腹いっぱい
+気持ち|渴|=|ke3|のどが渇いた
+気持ち|困|睏|kun4|眠い
+気持ち|担心|擔心|dan1 xin1|心配する
+気持ち|害怕|=|hai4 pa4|怖がる
+場所|家|=|jia1|家
+場所|学校|學校|xue2 xiao4|学校
+場所|大学|大學|da4 xue2|大学
+場所|公司|=|gong1 si1|会社
+場所|医院|醫院|yi1 yuan4|病院
+場所|餐厅|餐廳|can1 ting1|レストラン
+場所|商店|=|shang1 dian4|店
+場所|超市|=|chao1 shi4|スーパー
+場所|银行|銀行|yin2 hang2|銀行
+場所|酒店|=|jiu3 dian4|ホテル
+場所|厕所|廁所|ce4 suo3|トイレ
+場所|房间|房間|fang2 jian1|部屋
+場所|国家|國家|guo2 jia1|国
+場所|城市|=|cheng2 shi4|都市
+場所|这里|這裡|zhe4 li3|ここ
+場所|那里|那裡|na4 li3|そこ・あそこ
+場所|中国|中國|zhong1 guo2|中国
+場所|日本|=|ri4 ben3|日本
+場所|上海|=|shang4 hai3|上海
+場所|北京|=|bei3 jing1|北京
+交通|车|車|che1|車
+交通|火车|火車|huo3 che1|列車
+交通|地铁|地鐵|di4 tie3|地下鉄
+交通|公交车|公交車|gong1 jiao1 che1|バス
+交通|飞机|飛機|fei1 ji1|飛行機
+交通|机场|機場|ji1 chang3|空港
+交通|车站|車站|che1 zhan4|駅
+交通|路|=|lu4|道
+交通|左边|左邊|zuo3 bian1|左側
+交通|右边|右邊|you4 bian1|右側
+交通|前面|=|qian2 mian4|前
+交通|后面|後面|hou4 mian4|後ろ
+交通|票|=|piao4|切符・チケット
+体|头|頭|tou2|頭
+体|眼睛|=|yan3 jing5|目
+体|耳朵|=|er3 duo5|耳
+体|鼻子|=|bi2 zi5|鼻
+体|嘴|=|zui3|口
+体|手|=|shou3|手
+体|脚|腳|jiao3|足
+体|肚子|=|du4 zi5|お腹
+体|头发|頭髮|tou2 fa5|髪
+体|疼|=|teng2|痛い
+体|身体|身體|shen1 ti3|体
+物|钱|錢|qian2|お金
+物|手机|手機|shou3 ji1|携帯電話
+物|书|書|shu1|本
+物|笔|筆|bi3|ペン
+物|衣服|=|yi1 fu5|服
+物|鞋|=|xie2|靴
+物|包|=|bao1|かばん
+物|钥匙|鑰匙|yao4 shi5|鍵
+物|雨伞|雨傘|yu3 san3|傘
+物|门|門|men2|ドア
+物|桌子|=|zhuo1 zi5|机
+物|椅子|=|yi3 zi5|椅子
+物|床|=|chuang2|ベッド
+物|杯子|=|bei1 zi5|コップ
+物|东西|東西|dong1 xi5|物
+物|电视|電視|dian4 shi4|テレビ
+物|照片|=|zhao4 pian4|写真
+疑問詞|什么|什麼|shen2 me5|何
+疑問詞|谁|誰|shei2|誰
+疑問詞|哪里|哪裡|na3 li3|どこ
+疑問詞|什么时候|什麼時候|shen2 me5 shi2 hou5|いつ
+疑問詞|为什么|為什麼|wei4 shen2 me5|なぜ
+疑問詞|怎么|怎麼|zen3 me5|どうやって
+疑問詞|多少|=|duo1 shao5|いくつ・いくら
+疑問詞|吗|嗎|ma5|〜か？（疑問）
+疑問詞|呢|=|ne5|〜は？
+疑問詞|哪个|哪個|na3 ge4|どれ
+機能語|和|=|he2|〜と
+機能語|但是|=|dan4 shi4|しかし
+機能語|因为|因為|yin1 wei4|なぜなら・〜なので
+機能語|所以|=|suo3 yi3|だから
+機能語|如果|=|ru2 guo3|もし
+機能語|的|=|de5|〜の
+機能語|了|=|le5|〜した（完了・変化）
+機能語|很|=|hen3|とても
+機能語|太|=|tai4|〜すぎる
+機能語|也|=|ye3|〜も
+機能語|都|=|dou1|みんな・全部
+機能語|正在|=|zheng4 zai4|〜している最中
+機能語|过|過|guo4|〜したことがある
+機能語|这|這|zhe4|これ・この
+機能語|那|=|na4|それ・あれ
+機能語|一起|=|yi4 qi3|一緒に
+機能語|跟|=|gen1|〜と（一緒に）
+機能語|从|從|cong2|〜から
+機能語|比|=|bi3|〜より
+機能語|还是|還是|hai2 shi5|それとも
+機能語|可能|=|ke3 neng2|たぶん・可能性がある
+自然|天气|天氣|tian1 qi4|天気
+自然|下雨|=|xia4 yu3|雨が降る
+自然|雪|=|xue3|雪
+自然|风|風|feng1|風
+自然|太阳|太陽|tai4 yang2|太陽
+自然|月亮|=|yue4 liang5|（天体の）月
+自然|山|=|shan1|山
+自然|河|=|he2|川
+自然|海|=|hai3|海
+自然|花|=|hua1|花
+自然|树|樹|shu4|木
+自然|狗|=|gou3|犬
+自然|猫|貓|mao1|猫
+自然|熊猫|熊貓|xiong2 mao1|パンダ
+自然|鸟|鳥|niao3|鳥
+色|颜色|顏色|yan2 se4|色
+色|红色|紅色|hong2 se4|赤
+色|白色|=|bai2 se4|白
+色|黑色|=|hei1 se4|黒
+色|绿色|綠色|lv4 se4|緑
+色|蓝色|藍色|lan2 se4|青
+色|黄色|黃色|huang2 se4|黄色
+仕事・技術|工程师|工程師|gong1 cheng2 shi1|エンジニア
+仕事・技術|半导体|半導體|ban4 dao3 ti3|半導体
+仕事・技術|芯片|=|xin1 pian4|チップ（半導体）
+仕事・技術|工厂|工廠|gong1 chang3|工場
+仕事・技術|机器|機器|ji1 qi4|機械
+仕事・技術|机器人|機器人|ji1 qi4 ren2|ロボット
+仕事・技術|电脑|電腦|dian4 nao3|パソコン
+仕事・技術|软件|軟件|ruan3 jian4|ソフトウェア
+仕事・技術|设计|設計|she4 ji4|設計（する）
+仕事・技術|测试|測試|ce4 shi4|テスト（する）
+仕事・技術|数据|數據|shu4 ju4|データ
+仕事・技術|问题|問題|wen4 ti2|問題・質問
+仕事・技術|会议|會議|hui4 yi4|会議
+仕事・技術|客户|客戶|ke4 hu4|顧客
+仕事・技術|质量|質量|zhi4 liang4|品質
+仕事・技術|技术|技術|ji4 shu4|技術
+仕事・技術|研究|=|yan2 jiu1|研究（する）
+仕事・技術|实验|實驗|shi2 yan4|実験
+仕事・技術|加班|=|jia1 ban1|残業する
+仕事・技術|邮件|郵件|you2 jian4|メール
+仕事・技術|控制|=|kong4 zhi4|制御する
+仕事・技術|系统|系統|xi4 tong3|システム
+仕事・技術|传感器|傳感器|chuan2 gan3 qi4|センサー
+仕事・技術|声音|聲音|sheng1 yin1|音・声`.trim().split('\n').map(l=>{const[c,s,t,p,j]=l.split('|');return{id:'b:'+s+':'+j,s,t:t==='='?s:t,p,ja:j,cat:c}});
+// ===== 例文 [単語|簡体|繁體|ピンイン|訳]（[ ]が対象語） =====
+const EX={};`你好|[你好]，我叫陈思琪。|[你好]，我叫陳思琪。|[ni3 hao3], wo3 jiao4 chen2 si1 qi2.|こんにちは、陳思琪です。
+谢谢|[谢谢]你的帮助。|[謝謝]你的幫助。|[xie4 xie5] ni3 de5 bang1 zhu4.|手伝ってくれてありがとう。
+不客气|[不客气]，这是我应该做的。|[不客氣]，這是我應該做的。|[bu2 ke4 qi5], zhe4 shi4 wo3 ying1 gai1 zuo4 de5.|どういたしまして、当然のことです。
+对不起|[对不起]，我来晚了。|[對不起]，我來晚了。|[dui4 bu5 qi3], wo3 lai2 wan3 le5.|ごめんなさい、遅れました。
+没关系|[没关系]，下次注意。|[沒關係]，下次注意。|[mei2 guan1 xi5], xia4 ci4 zhu4 yi4.|大丈夫、次は気をつけてね。
+再见|明天[再见]！|明天[再見]！|ming2 tian1 [zai4 jian4]!|また明日！
+是|我[是]日本人。|我[是]日本人。|wo3 [shi4] ri4 ben3 ren2.|私は日本人です。
+不是|这[不是]我的手机。|這[不是]我的手機。|zhe4 [bu2 shi4] wo3 de5 shou3 ji1.|これは私の携帯ではありません。
+好|[好]，我们走吧。|[好]，我們走吧。|[hao3], wo3 men5 zou3 ba5.|よし、行こう。
+请|[请]坐。|[請]坐。|[qing3] zuo4.|どうぞお座りください。
+欢迎|[欢迎]来上海！|[歡迎]來上海！|[huan1 ying2] lai2 shang4 hai3!|上海へようこそ！
+名字|你叫什么[名字]？|你叫什麼[名字]？|ni3 jiao4 shen2 me5 [ming2 zi5]?|お名前は何ですか。
+认识|很高兴[认识]你。|很高興[認識]你。|hen3 gao1 xing4 [ren4 shi5] ni3.|知り合えてうれしいです。
+懂|我不[懂]。|我不[懂]。|wo3 bu4 [dong3].|わかりません。
+知道|你[知道]他在哪里吗？|你[知道]他在哪裡嗎？|ni3 [zhi1 dao5] ta1 zai4 na3 li3 ma5?|彼がどこにいるか知っていますか。
+可以|我[可以]坐这里吗？|我[可以]坐這裡嗎？|wo3 [ke3 yi3] zuo4 zhe4 li3 ma5?|ここに座ってもいいですか。
+加油|明天考试，[加油]！|明天考試，[加油]！|ming2 tian1 kao3 shi4, [jia1 you2]!|明日は試験だね、がんばって！
+麻烦|[麻烦]你了。|[麻煩]你了。|[ma2 fan5] ni3 le5.|お手数をおかけします。
+请问|[请问]，地铁站在哪里？|[請問]，地鐵站在哪裡？|[qing3 wen4], di4 tie3 zhan4 zai4 na3 li3?|すみません、地下鉄の駅はどこですか。
+早上好|老师，[早上好]！|老師，[早上好]！|lao3 shi1, [zao3 shang5 hao3]!|先生、おはようございます！
+晚安|[晚安]，明天见。|[晚安]，明天見。|[wan3 an1], ming2 tian1 jian4.|おやすみ、また明日。
+我|[我]是学生。|[我]是學生。|[wo3] shi4 xue2 sheng1.|私は学生です。
+你|[你]是哪国人？|[你]是哪國人？|[ni3] shi4 na3 guo2 ren2?|あなたはどこの国の人ですか。
+他|[他]是我的同事。|[他]是我的同事。|[ta1] shi4 wo3 de5 tong2 shi4.|彼は私の同僚です。
+她|[她]很喜欢猫。|[她]很喜歡貓。|[ta1] hen3 xi3 huan5 mao1.|彼女は猫が大好きです。
+我们|[我们]一起去吧。|[我們]一起去吧。|[wo3 men5] yi4 qi3 qu4 ba5.|一緒に行きましょう。
+他们|[他们]都是中国人。|[他們]都是中國人。|[ta1 men5] dou1 shi4 zhong1 guo2 ren2.|彼らはみんな中国人です。
+人|这里[人]很多。|這裡[人]很多。|zhe4 li3 [ren2] hen3 duo1.|ここは人が多いです。
+朋友|他是我的好[朋友]。|他是我的好[朋友]。|ta1 shi4 wo3 de5 hao3 [peng2 you5].|彼は私の親友です。
+爸爸|我[爸爸]是医生。|我[爸爸]是醫生。|wo3 [ba4 ba5] shi4 yi1 sheng1.|父は医者です。
+妈妈|[妈妈]做的菜很好吃。|[媽媽]做的菜很好吃。|[ma1 ma5] zuo4 de5 cai4 hen3 hao3 chi1.|母の料理はとてもおいしいです。
+哥哥|我有一个[哥哥]。|我有一個[哥哥]。|wo3 you3 yi2 ge4 [ge1 ge5].|兄が一人います。
+姐姐|我[姐姐]在北京工作。|我[姐姐]在北京工作。|wo3 [jie3 jie5] zai4 bei3 jing1 gong1 zuo4.|姉は北京で働いています。
+弟弟|[弟弟]今年十岁。|[弟弟]今年十歲。|[di4 di5] jin1 nian2 shi2 sui4.|弟は今年10歳です。
+妹妹|我[妹妹]很可爱。|我[妹妹]很可愛。|wo3 [mei4 mei5] hen3 ke3 ai4.|妹はとてもかわいいです。
+孩子|他有两个[孩子]。|他有兩個[孩子]。|ta1 you3 liang3 ge4 [hai2 zi5].|彼には子どもが二人います。
+家人|我很想[家人]。|我很想[家人]。|wo3 hen3 xiang3 [jia1 ren2].|家族にとても会いたいです。
+老师|[老师]教我们中文。|[老師]教我們中文。|[lao3 shi1] jiao1 wo3 men5 zhong1 wen2.|先生が私たちに中国語を教えます。
+学生|我们班有二十个[学生]。|我們班有二十個[學生]。|wo3 men5 ban1 you3 er4 shi2 ge4 [xue2 sheng1].|私たちのクラスには学生が20人います。
+医生|我想当[医生]。|我想當[醫生]。|wo3 xiang3 dang1 [yi1 sheng1].|医者になりたいです。
+同事|我和[同事]一起吃午饭。|我和[同事]一起吃午飯。|wo3 he2 [tong2 shi4] yi4 qi3 chi1 wu3 fan4.|同僚と一緒にお昼を食べます。
+中国人|她是[中国人]。|她是[中國人]。|ta1 shi4 [zhong1 guo2 ren2].|彼女は中国人です。
+日本人|他不是[日本人]。|他不是[日本人]。|ta1 bu2 shi4 [ri4 ben3 ren2].|彼は日本人ではありません。
+一|我有[一]个问题。|我有[一]個問題。|wo3 you3 [yi2] ge4 wen4 ti2.|質問が一つあります。
+二|我住在[二]楼。|我住在[二]樓。|wo3 zhu4 zai4 [er4] lou2.|私は2階に住んでいます。
+三|我们[三]点见。|我們[三]點見。|wo3 men5 [san1] dian3 jian4.|3時に会いましょう。
+四|我家有[四]口人。|我家有[四]口人。|wo3 jia1 you3 [si4] kou3 ren2.|私の家は4人家族です。
+五|这个[五]块钱。|這個[五]塊錢。|zhe4 ge4 [wu3] kuai4 qian2.|これは5元です。
+六|我[六]点起床。|我[六]點起床。|wo3 [liu4] dian3 qi3 chuang2.|私は6時に起きます。
+七|一个星期有[七]天。|一個星期有[七]天。|yi2 ge4 xing1 qi1 you3 [qi1] tian1.|1週間は7日です。
+八|我[八]点上班。|我[八]點上班。|wo3 [ba1] dian3 shang4 ban1.|8時に出勤します。
+九|现在[九]点了。|現在[九]點了。|xian4 zai4 [jiu3] dian3 le5.|今9時になりました。
+十|我等了[十]分钟。|我等了[十]分鐘。|wo3 deng3 le5 [shi2] fen1 zhong1.|10分待ちました。
+两|我要[两]杯咖啡。|我要[兩]杯咖啡。|wo3 yao4 [liang3] bei1 ka1 fei1.|コーヒーを2杯ください。
+百|这本书一[百]块。|這本書一[百]塊。|zhe4 ben3 shu1 yi4 [bai3] kuai4.|この本は100元です。
+千|这个手机三[千]块。|這個手機三[千]塊。|zhe4 ge4 shou3 ji1 san1 [qian1] kuai4.|この携帯は3000元です。
+万|上海有两千多[万]人。|上海有兩千多[萬]人。|shang4 hai3 you3 liang3 qian1 duo1 [wan4] ren2.|上海には2000万人以上が住んでいます。
+块|一杯咖啡三十[块]。|一杯咖啡三十[塊]。|yi4 bei1 ka1 fei1 san1 shi2 [kuai4].|コーヒー1杯30元です。
+个|我买了三[个]苹果。|我買了三[個]蘋果。|wo3 mai3 le5 san1 [ge4] ping2 guo3.|リンゴを3個買いました。
+几|你有[几]个兄弟姐妹？|你有[幾]個兄弟姐妹？|ni3 you3 [ji3] ge4 xiong1 di4 jie3 mei4?|きょうだいは何人いますか。
+今天|[今天]很热。|[今天]很熱。|[jin1 tian1] hen3 re4.|今日はとても暑いです。
+明天|[明天]我去北京。|[明天]我去北京。|[ming2 tian1] wo3 qu4 bei3 jing1.|明日北京に行きます。
+昨天|[昨天]下雨了。|[昨天]下雨了。|[zuo2 tian1] xia4 yu3 le5.|昨日は雨が降りました。
+现在|[现在]几点？|[現在]幾點？|[xian4 zai4] ji3 dian3?|今何時ですか。
+早上|我[早上]喝咖啡。|我[早上]喝咖啡。|wo3 [zao3 shang5] he1 ka1 fei1.|朝はコーヒーを飲みます。
+中午|[中午]一起吃饭吧。|[中午]一起吃飯吧。|[zhong1 wu3] yi4 qi3 chi1 fan4 ba5.|お昼、一緒にご飯を食べよう。
+晚上|[晚上]我在家。|[晚上]我在家。|[wan3 shang5] wo3 zai4 jia1.|夜は家にいます。
+星期|今天[星期]几？|今天[星期]幾？|jin1 tian1 [xing1 qi1] ji3?|今日は何曜日ですか。
+月|我下个[月]去中国。|我下個[月]去中國。|wo3 xia4 ge4 [yue4] qu4 zhong1 guo2.|来月中国に行きます。
+年|我学了一[年]中文。|我學了一[年]中文。|wo3 xue2 le5 yi4 [nian2] zhong1 wen2.|中国語を1年勉強しました。
+小时|我每天工作八个[小时]。|我每天工作八個[小時]。|wo3 mei3 tian1 gong1 zuo4 ba1 ge4 [xiao3 shi2].|毎日8時間働きます。
+分钟|请等五[分钟]。|請等五[分鐘]。|qing3 deng3 wu3 [fen1 zhong1].|5分お待ちください。
+点|我们几[点]见面？|我們幾[點]見面？|wo3 men5 ji3 [dian3] jian4 mian4?|何時に会いますか。
+时候|你什么[时候]有空？|你什麼[時候]有空？|ni3 shen2 me5 [shi2 hou5] you3 kong4?|いつ時間がありますか。
+每天|我[每天]学习中文。|我[每天]學習中文。|wo3 [mei3 tian1] xue2 xi2 zhong1 wen2.|毎日中国語を勉強しています。
+以后|[以后]我想去中国工作。|[以後]我想去中國工作。|[yi3 hou4] wo3 xiang3 qu4 zhong1 guo2 gong1 zuo4.|将来、中国で働きたいです。
+已经|我[已经]吃饭了。|我[已經]吃飯了。|wo3 [yi3 jing1] chi1 fan4 le5.|もうご飯を食べました。
+还|我[还]没吃饭。|我[還]沒吃飯。|wo3 [hai2] mei2 chi1 fan4.|まだご飯を食べていません。
+常常|我[常常]去这家店。|我[常常]去這家店。|wo3 [chang2 chang2] qu4 zhe4 jia1 dian4.|よくこの店に行きます。
+周末|[周末]你做什么？|[週末]你做什麼？|[zhou1 mo4] ni3 zuo4 shen2 me5?|週末は何をしますか。
+饭|你吃[饭]了吗？|你吃[飯]了嗎？|ni3 chi1 [fan4] le5 ma5?|ご飯食べた？
+米饭|我要一碗[米饭]。|我要一碗[米飯]。|wo3 yao4 yi4 wan3 [mi3 fan4].|ご飯を1杯ください。
+水|请给我一杯[水]。|請給我一杯[水]。|qing3 gei3 wo3 yi4 bei1 [shui3].|水を1杯ください。
+茶|我喜欢喝绿[茶]。|我喜歡喝綠[茶]。|wo3 xi3 huan5 he1 lv4 [cha2].|緑茶を飲むのが好きです。
+咖啡|我每天早上喝[咖啡]。|我每天早上喝[咖啡]。|wo3 mei3 tian1 zao3 shang5 he1 [ka1 fei1].|毎朝コーヒーを飲みます。
+牛奶|孩子每天喝[牛奶]。|孩子每天喝[牛奶]。|hai2 zi5 mei3 tian1 he1 [niu2 nai3].|子どもは毎日牛乳を飲みます。
+啤酒|来两瓶[啤酒]！|來兩瓶[啤酒]！|lai2 liang3 ping2 [pi2 jiu3]!|ビールを2本ください！
+菜|这个[菜]太辣了。|這個[菜]太辣了。|zhe4 ge4 [cai4] tai4 la4 le5.|この料理は辛すぎます。
+面条|我中午吃了[面条]。|我中午吃了[麵條]。|wo3 zhong1 wu3 chi1 le5 [mian4 tiao2].|お昼に麺を食べました。
+饺子|过年的时候吃[饺子]。|過年的時候吃[餃子]。|guo4 nian2 de5 shi2 hou5 chi1 [jiao3 zi5].|お正月にはギョーザを食べます。
+包子|早饭吃[包子]吧。|早飯吃[包子]吧。|zao3 fan4 chi1 [bao1 zi5] ba5.|朝ご飯は肉まんにしよう。
+鸡蛋|我买了十个[鸡蛋]。|我買了十個[雞蛋]。|wo3 mai3 le5 shi2 ge4 [ji1 dan4].|卵を10個買いました。
+鸡肉|我想吃[鸡肉]。|我想吃[雞肉]。|wo3 xiang3 chi1 [ji1 rou4].|鶏肉が食べたいです。
+猪肉|他不吃[猪肉]。|他不吃[豬肉]。|ta1 bu4 chi1 [zhu1 rou4].|彼は豚肉を食べません。
+牛肉|[牛肉]面很好吃。|[牛肉]麵很好吃。|[niu2 rou4] mian4 hen3 hao3 chi1.|牛肉麺はとてもおいしいです。
+鱼|妈妈在市场买[鱼]。|媽媽在市場買[魚]。|ma1 ma5 zai4 shi4 chang3 mai3 [yu2].|母は市場で魚を買います。
+水果|我每天吃[水果]。|我每天吃[水果]。|wo3 mei3 tian1 chi1 [shui3 guo3].|毎日果物を食べます。
+苹果|这个[苹果]很甜。|這個[蘋果]很甜。|zhe4 ge4 [ping2 guo3] hen3 tian2.|このリンゴはとても甘いです。
+西瓜|夏天吃[西瓜]！|夏天吃[西瓜]！|xia4 tian1 chi1 [xi1 gua1]!|夏はスイカ！
+好吃|小笼包很[好吃]。|小籠包很[好吃]。|xiao3 long2 bao1 hen3 [hao3 chi1].|小籠包はとてもおいしいです。
+好喝|这杯茶很[好喝]。|這杯茶很[好喝]。|zhe4 bei1 cha2 hen3 [hao3 he1].|このお茶はとてもおいしいです。
+辣|四川菜很[辣]。|四川菜很[辣]。|si4 chuan1 cai4 hen3 [la4].|四川料理はとても辛いです。
+甜|这个蛋糕太[甜]了。|這個蛋糕太[甜]了。|zhe4 ge4 dan4 gao1 tai4 [tian2] le5.|このケーキは甘すぎます。
+酸|柠檬很[酸]。|檸檬很[酸]。|ning2 meng2 hen3 [suan1].|レモンはとても酸っぱいです。
+咸|这个汤有点[咸]。|這個湯有點[鹹]。|zhe4 ge4 tang1 you3 dian3 [xian2].|このスープは少ししょっぱいです。
+早饭|你吃[早饭]了吗？|你吃[早飯]了嗎？|ni3 chi1 [zao3 fan4] le5 ma5?|朝ご飯食べた？
+菜单|服务员，请给我[菜单]。|服務員，請給我[菜單]。|fu2 wu4 yuan2, qing3 gei3 wo3 [cai4 dan1].|すみません、メニューをください。
+吃|你想[吃]什么？|你想[吃]什麼？|ni3 xiang3 [chi1] shen2 me5?|何が食べたい？
+喝|你要[喝]什么？|你要[喝]什麼？|ni3 yao4 [he1] shen2 me5?|何を飲みますか。
+去|你[去]哪里？|你[去]哪裡？|ni3 [qu4] na3 li3?|どこへ行くの？
+来|他明天[来]上海。|他明天[來]上海。|ta1 ming2 tian1 [lai2] shang4 hai3.|彼は明日上海に来ます。
+看|我们去[看]电影吧。|我們去[看]電影吧。|wo3 men5 qu4 [kan4] dian4 ying3 ba5.|映画を見に行こう。
+听|我喜欢[听]音乐。|我喜歡[聽]音樂。|wo3 xi3 huan5 [ting1] yin1 yue4.|音楽を聴くのが好きです。
+说|请[说]慢一点。|請[說]慢一點。|qing3 [shuo1] man4 yi4 dian3.|ゆっくり話してください。
+读|请[读]一下这个句子。|請[讀]一下這個句子。|qing3 [du2] yi2 xia4 zhe4 ge4 ju4 zi5.|この文を読んでください。
+写|请在这里[写]名字。|請在這裡[寫]名字。|qing3 zai4 zhe4 li3 [xie3] ming2 zi5.|ここに名前を書いてください。
+买|我想[买]这件衣服。|我想[買]這件衣服。|wo3 xiang3 [mai3] zhe4 jian4 yi1 fu5.|この服を買いたいです。
+卖|这家店[卖]水果。|這家店[賣]水果。|zhe4 jia1 dian4 [mai4] shui3 guo3.|この店は果物を売っています。
+做|你在[做]什么？|你在[做]什麼？|ni3 zai4 [zuo4] shen2 me5?|何をしているの？
+睡觉|我十二点[睡觉]。|我十二點[睡覺]。|wo3 shi2 er4 dian3 [shui4 jiao4].|12時に寝ます。
+起床|你几点[起床]？|你幾點[起床]？|ni3 ji3 dian3 [qi3 chuang2]?|何時に起きますか。
+工作|我在上海[工作]。|我在上海[工作]。|wo3 zai4 shang4 hai3 [gong1 zuo4].|上海で働いています。
+学习|我在大学[学习]机器人。|我在大學[學習]機器人。|wo3 zai4 da4 xue2 [xue2 xi2] ji1 qi4 ren2.|大学でロボットを勉強しています。
+教|她[教]我中文。|她[教]我中文。|ta1 [jiao1] wo3 zhong1 wen2.|彼女が中国語を教えてくれます。
+喜欢|我[喜欢]中国菜。|我[喜歡]中國菜。|wo3 [xi3 huan5] zhong1 guo2 cai4.|中華料理が好きです。
+爱|我[爱]我的家人。|我[愛]我的家人。|wo3 [ai4] wo3 de5 jia1 ren2.|家族を愛しています。
+想|我[想]去上海。|我[想]去上海。|wo3 [xiang3] qu4 shang4 hai3.|上海に行きたいです。
+要|我[要]一杯咖啡。|我[要]一杯咖啡。|wo3 [yao4] yi4 bei1 ka1 fei1.|コーヒーを1杯ください。
+有|你[有]时间吗？|你[有]時間嗎？|ni3 [you3] shi2 jian1 ma5?|時間ありますか。
+在|他[在]公司。|他[在]公司。|ta1 [zai4] gong1 si1.|彼は会社にいます。
+住|我[住]在东京。|我[住]在東京。|wo3 [zhu4] zai4 dong1 jing1.|東京に住んでいます。
+坐|我们[坐]地铁去吧。|我們[坐]地鐵去吧。|wo3 men5 [zuo4] di4 tie3 qu4 ba5.|地下鉄で行こう。
+走|我们[走]吧。|我們[走]吧。|wo3 men5 [zou3] ba5.|行きましょう。
+跑|他[跑]得很快。|他[跑]得很快。|ta1 [pao3] de5 hen3 kuai4.|彼は走るのが速いです。
+开|请[开]一下门。|請[開]一下門。|qing3 [kai1] yi2 xia4 men2.|ドアを開けてください。
+关|请[关]灯。|請[關]燈。|qing3 [guan1] deng1.|電気を消してください。
+等|请[等]一下。|請[等]一下。|qing3 [deng3] yi2 xia4.|少々お待ちください。
+给|我[给]你打电话。|我[給]你打電話。|wo3 [gei3] ni3 da3 dian4 hua4.|あなたに電話します。
+用|这个怎么[用]？|這個怎麼[用]？|zhe4 ge4 zen3 me5 [yong4]?|これはどう使いますか。
+帮|你能[帮]我吗？|你能[幫]我嗎？|ni3 neng2 [bang1] wo3 ma5?|手伝ってもらえますか。
+找|我在[找]我的钥匙。|我在[找]我的鑰匙。|wo3 zai4 [zhao3] wo3 de5 yao4 shi5.|鍵を探しています。
+问|我可以[问]你一个问题吗？|我可以[問]你一個問題嗎？|wo3 ke3 yi3 [wen4] ni3 yi2 ge4 wen4 ti2 ma5?|一つ質問してもいいですか。
+回答|请[回答]我的问题。|請[回答]我的問題。|qing3 [hui2 da2] wo3 de5 wen4 ti2.|私の質問に答えてください。
+回|我想[回]家。|我想[回]家。|wo3 xiang3 [hui2] jia1.|家に帰りたいです。
+到|火车[到]了。|火車[到]了。|huo3 che1 [dao4] le5.|列車が着きました。
+开始|会议几点[开始]？|會議幾點[開始]？|hui4 yi4 ji3 dian3 [kai1 shi3]?|会議は何時に始まりますか。
+打电话|晚上我[打电话]给你。|晚上我[打電話]給你。|wan3 shang5 wo3 [da3 dian4 hua4] gei3 ni3.|夜に電話するね。
+玩|周末一起去[玩]吧。|週末一起去[玩]吧。|zhou1 mo4 yi4 qi3 qu4 [wan2] ba5.|週末一緒に遊びに行こう。
+洗澡|我每天晚上[洗澡]。|我每天晚上[洗澡]。|wo3 mei3 tian1 wan3 shang5 [xi3 zao3].|毎晩お風呂に入ります。
+忘|我[忘]了他的名字。|我[忘]了他的名字。|wo3 [wang4] le5 ta1 de5 ming2 zi5.|彼の名前を忘れました。
+记得|你还[记得]我吗？|你還[記得]我嗎？|ni3 hai2 [ji4 de5] wo3 ma5?|私のこと、まだ覚えていますか。
+觉得|我[觉得]中文很有意思。|我[覺得]中文很有意思。|wo3 [jue2 de5] zhong1 wen2 hen3 you3 yi4 si5.|中国語はおもしろいと思います。
+会|你[会]说中文吗？|你[會]說中文嗎？|ni3 [hui4] shuo1 zhong1 wen2 ma5?|中国語が話せますか。
+能|明天你[能]来吗？|明天你[能]來嗎？|ming2 tian1 ni3 [neng2] lai2 ma5?|明日来られますか。
+休息|累了就[休息]一下吧。|累了就[休息]一下吧。|lei4 le5 jiu4 [xiu1 xi5] yi2 xia4 ba5.|疲れたら少し休もう。
+旅游|我想去中国[旅游]。|我想去中國[旅遊]。|wo3 xiang3 qu4 zhong1 guo2 [lv3 you2].|中国に旅行に行きたいです。
+大|这个房间很[大]。|這個房間很[大]。|zhe4 ge4 fang2 jian1 hen3 [da4].|この部屋はとても広いです。
+小|我的房间很[小]。|我的房間很[小]。|wo3 de5 fang2 jian1 hen3 [xiao3].|私の部屋は小さいです。
+多|上海人很[多]。|上海人很[多]。|shang4 hai3 ren2 hen3 [duo1].|上海は人が多いです。
+少|今天客人很[少]。|今天客人很[少]。|jin1 tian1 ke4 ren2 hen3 [shao3].|今日はお客さんが少ないです。
+热|今天太[热]了。|今天太[熱]了。|jin1 tian1 tai4 [re4] le5.|今日は暑すぎます。
+冷|北京的冬天很[冷]。|北京的冬天很[冷]。|bei3 jing1 de5 dong1 tian1 hen3 [leng3].|北京の冬はとても寒いです。
+贵|这个太[贵]了。|這個太[貴]了。|zhe4 ge4 tai4 [gui4] le5.|これは高すぎます。
+便宜|能[便宜]一点吗？|能[便宜]一點嗎？|neng2 [pian2 yi5] yi4 dian3 ma5?|少し安くなりますか。
+新|这是我的[新]手机。|這是我的[新]手機。|zhe4 shi4 wo3 de5 [xin1] shou3 ji1.|これは私の新しい携帯です。
+旧|这台电脑太[旧]了。|這台電腦太[舊]了。|zhe4 tai2 dian4 nao3 tai4 [jiu4] le5.|このパソコンは古すぎます。
+难|中文的声调很[难]。|中文的聲調很[難]。|zhong1 wen2 de5 sheng1 diao4 hen3 [nan2].|中国語の声調は難しいです。
+容易|这个问题很[容易]。|這個問題很[容易]。|zhe4 ge4 wen4 ti2 hen3 [rong2 yi4].|この問題は簡単です。
+快|他说得太[快]了。|他說得太[快]了。|ta1 shuo1 de5 tai4 [kuai4] le5.|彼は話すのが速すぎます。
+慢|网速很[慢]。|網速很[慢]。|wang3 su4 hen3 [man4].|ネットがとても遅いです。
+远|机场离这里很[远]吗？|機場離這裡很[遠]嗎？|ji1 chang3 li2 zhe4 li3 hen3 [yuan3] ma5?|空港はここから遠いですか。
+近|我家离公司很[近]。|我家離公司很[近]。|wo3 jia1 li2 gong1 si1 hen3 [jin4].|家は会社から近いです。
+高|他比我[高]。|他比我[高]。|ta1 bi3 wo3 [gao1].|彼は私より背が高いです。
+长|她的头发很[长]。|她的頭髮很[長]。|ta1 de5 tou2 fa5 hen3 [chang2].|彼女の髪はとても長いです。
+短|假期太[短]了。|假期太[短]了。|jia4 qi1 tai4 [duan3] le5.|休みが短すぎます。
+漂亮|外滩的夜景很[漂亮]。|外灘的夜景很[漂亮]。|wai4 tan1 de5 ye4 jing3 hen3 [piao4 liang5].|外灘の夜景はとてもきれいです。
+可爱|这只猫很[可爱]。|這隻貓很[可愛]。|zhe4 zhi1 mao1 hen3 [ke3 ai4].|この猫はとてもかわいいです。
+干净|房间很[干净]。|房間很[乾淨]。|fang2 jian1 hen3 [gan1 jing4].|部屋はとても清潔です。
+忙|最近工作很[忙]。|最近工作很[忙]。|zui4 jin4 gong1 zuo4 hen3 [mang2].|最近仕事がとても忙しいです。
+累|今天我很[累]。|今天我很[累]。|jin1 tian1 wo3 hen3 [lei4].|今日はとても疲れました。
+对|你说得[对]。|你說得[對]。|ni3 shuo1 de5 [dui4].|あなたの言うとおりです。
+错|对不起，我说[错]了。|對不起，我說[錯]了。|dui4 bu5 qi3, wo3 shuo1 [cuo4] le5.|ごめんなさい、言い間違えました。
+重要|这个会议很[重要]。|這個會議很[重要]。|zhe4 ge4 hui4 yi4 hen3 [zhong4 yao4].|この会議はとても重要です。
+有意思|这本书很[有意思]。|這本書很[有意思]。|zhe4 ben3 shu1 hen3 [you3 yi4 si5].|この本はとてもおもしろいです。
+厉害|你真[厉害]！|你真[厲害]！|ni3 zhen1 [li4 hai5]!|本当にすごいね！
+高兴|我今天很[高兴]。|我今天很[高興]。|wo3 jin1 tian1 hen3 [gao1 xing4].|今日はとても嬉しいです。
+开心|周末玩得很[开心]。|週末玩得很[開心]。|zhou1 mo4 wan2 de5 hen3 [kai1 xin1].|週末はとても楽しかったです。
+难过|别[难过]了。|別[難過]了。|bie2 [nan2 guo4] le5.|悲しまないで。
+生气|妈妈[生气]了。|媽媽[生氣]了。|ma1 ma5 [sheng1 qi4] le5.|母が怒りました。
+饿|我[饿]了。|我[餓]了。|wo3 [e4] le5.|お腹がすきました。
+饱|我吃[饱]了。|我吃[飽]了。|wo3 chi1 [bao3] le5.|お腹いっぱいです。
+渴|我很[渴]，想喝水。|我很[渴]，想喝水。|wo3 hen3 [ke3], xiang3 he1 shui3.|のどが渇いた、水が飲みたい。
+困|我好[困]啊。|我好[睏]啊。|wo3 hao3 [kun4] a5.|すごく眠い。
+担心|别[担心]，没问题。|別[擔心]，沒問題。|bie2 [dan1 xin1], mei2 wen4 ti2.|心配しないで、大丈夫。
+害怕|我[害怕]狗。|我[害怕]狗。|wo3 [hai4 pa4] gou3.|犬が怖いです。
+家|我在[家]。|我在[家]。|wo3 zai4 [jia1].|家にいます。
+学校|我们[学校]很大。|我們[學校]很大。|wo3 men5 [xue2 xiao4] hen3 da4.|私たちの学校はとても大きいです。
+大学|我在东京上[大学]。|我在東京上[大學]。|wo3 zai4 dong1 jing1 shang4 [da4 xue2].|東京で大学に通っています。
+公司|我们[公司]在上海。|我們[公司]在上海。|wo3 men5 [gong1 si1] zai4 shang4 hai3.|私たちの会社は上海にあります。
+医院|他在[医院]工作。|他在[醫院]工作。|ta1 zai4 [yi1 yuan4] gong1 zuo4.|彼は病院で働いています。
+餐厅|这家[餐厅]很有名。|這家[餐廳]很有名。|zhe4 jia1 [can1 ting1] hen3 you3 ming2.|このレストランはとても有名です。
+商店|[商店]几点关门？|[商店]幾點關門？|[shang1 dian4] ji3 dian3 guan1 men2?|お店は何時に閉まりますか。
+超市|我去[超市]买东西。|我去[超市]買東西。|wo3 qu4 [chao1 shi4] mai3 dong1 xi5.|スーパーに買い物に行きます。
+银行|[银行]在哪里？|[銀行]在哪裡？|[yin2 hang2] zai4 na3 li3?|銀行はどこですか。
+酒店|这家[酒店]很漂亮。|這家[酒店]很漂亮。|zhe4 jia1 [jiu3 dian4] hen3 piao4 liang5.|このホテルはとてもきれいです。
+厕所|请问，[厕所]在哪里？|請問，[廁所]在哪裡？|qing3 wen4, [ce4 suo3] zai4 na3 li3?|すみません、トイレはどこですか。
+房间|我的[房间]在三楼。|我的[房間]在三樓。|wo3 de5 [fang2 jian1] zai4 san1 lou2.|私の部屋は3階です。
+国家|你去过哪些[国家]？|你去過哪些[國家]？|ni3 qu4 guo5 na3 xie1 [guo2 jia1]?|どの国に行ったことがありますか。
+城市|上海是一个大[城市]。|上海是一個大[城市]。|shang4 hai3 shi4 yi2 ge4 da4 [cheng2 shi4].|上海は大都市です。
+这里|[这里]是哪里？|[這裡]是哪裡？|[zhe4 li3] shi4 na3 li3?|ここはどこですか。
+那里|[那里]有很多人。|[那裡]有很多人。|[na4 li3] you3 hen3 duo1 ren2.|あそこにはたくさん人がいます。
+中国|我想去[中国]。|我想去[中國]。|wo3 xiang3 qu4 [zhong1 guo2].|中国に行きたいです。
+日本|你去过[日本]吗？|你去過[日本]嗎？|ni3 qu4 guo5 [ri4 ben3] ma5?|日本に行ったことがありますか。
+上海|我住在[上海]。|我住在[上海]。|wo3 zhu4 zai4 [shang4 hai3].|上海に住んでいます。
+北京|[北京]是中国的首都。|[北京]是中國的首都。|[bei3 jing1] shi4 zhong1 guo2 de5 shou3 du1.|北京は中国の首都です。
+车|我没有[车]。|我沒有[車]。|wo3 mei2 you3 [che1].|車を持っていません。
+火车|我坐[火车]去北京。|我坐[火車]去北京。|wo3 zuo4 [huo3 che1] qu4 bei3 jing1.|列車で北京に行きます。
+地铁|上海的[地铁]很方便。|上海的[地鐵]很方便。|shang4 hai3 de5 [di4 tie3] hen3 fang1 bian4.|上海の地下鉄はとても便利です。
+公交车|[公交车]来了。|[公交車]來了。|[gong1 jiao1 che1] lai2 le5.|バスが来ました。
+飞机|[飞机]几点起飞？|[飛機]幾點起飛？|[fei1 ji1] ji3 dian3 qi3 fei1?|飛行機は何時に離陸しますか。
+机场|去[机场]要多长时间？|去[機場]要多長時間？|qu4 [ji1 chang3] yao4 duo1 chang2 shi2 jian1?|空港までどれくらいかかりますか。
+车站|[车站]离这里不远。|[車站]離這裡不遠。|[che1 zhan4] li2 zhe4 li3 bu4 yuan3.|駅はここから遠くありません。
+路|这条[路]很长。|這條[路]很長。|zhe4 tiao2 [lu4] hen3 chang2.|この道はとても長いです。
+左边|银行在[左边]。|銀行在[左邊]。|yin2 hang2 zai4 [zuo3 bian1].|銀行は左側です。
+右边|厕所在[右边]。|廁所在[右邊]。|ce4 suo3 zai4 [you4 bian1].|トイレは右側です。
+前面|[前面]就是车站。|[前面]就是車站。|[qian2 mian4] jiu4 shi4 che1 zhan4.|この先がすぐ駅です。
+后面|他在我[后面]。|他在我[後面]。|ta1 zai4 wo3 [hou4 mian4].|彼は私の後ろにいます。
+票|我买了两张[票]。|我買了兩張[票]。|wo3 mai3 le5 liang3 zhang1 [piao4].|チケットを2枚買いました。
+头|我[头]疼。|我[頭]疼。|wo3 [tou2] teng2.|頭が痛いです。
+眼睛|她的[眼睛]很大。|她的[眼睛]很大。|ta1 de5 [yan3 jing5] hen3 da4.|彼女の目はとても大きいです。
+耳朵|猫的[耳朵]很可爱。|貓的[耳朵]很可愛。|mao1 de5 [er3 duo5] hen3 ke3 ai4.|猫の耳はとてもかわいいです。
+嘴|张开[嘴]。|張開[嘴]。|zhang1 kai1 [zui3].|口を開けてください。
+手|吃饭前要洗[手]。|吃飯前要洗[手]。|chi1 fan4 qian2 yao4 xi3 [shou3].|ご飯の前は手を洗いましょう。
+脚|我的[脚]很疼。|我的[腳]很疼。|wo3 de5 [jiao3] hen3 teng2.|足がとても痛いです。
+肚子|我[肚子]饿了。|我[肚子]餓了。|wo3 [du4 zi5] e4 le5.|お腹がすきました。
+头发|我想剪[头发]。|我想剪[頭髮]。|wo3 xiang3 jian3 [tou2 fa5].|髪を切りたいです。
+疼|你哪里[疼]？|你哪裡[疼]？|ni3 na3 li3 [teng2]?|どこが痛いですか。
+身体|你[身体]好吗？|你[身體]好嗎？|ni3 [shen1 ti3] hao3 ma5?|お体は元気ですか。
+钱|我没带[钱]。|我沒帶[錢]。|wo3 mei2 dai4 [qian2].|お金を持ってきていません。
+手机|我的[手机]没电了。|我的[手機]沒電了。|wo3 de5 [shou3 ji1] mei2 dian4 le5.|携帯の電池が切れました。
+书|我在看[书]。|我在看[書]。|wo3 zai4 kan4 [shu1].|本を読んでいます。
+笔|可以借我一支[笔]吗？|可以借我一支[筆]嗎？|ke3 yi3 jie4 wo3 yi4 zhi1 [bi3] ma5?|ペンを1本貸してもらえますか。
+衣服|这件[衣服]多少钱？|這件[衣服]多少錢？|zhe4 jian4 [yi1 fu5] duo1 shao5 qian2?|この服はいくらですか。
+鞋|进门要脱[鞋]。|進門要脫[鞋]。|jin4 men2 yao4 tuo1 [xie2].|入るときは靴を脱ぎます。
+包|这个[包]很好看。|這個[包]很好看。|zhe4 ge4 [bao1] hen3 hao3 kan4.|このかばんはすてきです。
+钥匙|我找不到[钥匙]了。|我找不到[鑰匙]了。|wo3 zhao3 bu5 dao4 [yao4 shi5] le5.|鍵が見つかりません。
+雨伞|别忘了带[雨伞]。|別忘了帶[雨傘]。|bie2 wang4 le5 dai4 [yu3 san3].|傘を忘れないでね。
+门|请关[门]。|請關[門]。|qing3 guan1 [men2].|ドアを閉めてください。
+桌子|书在[桌子]上。|書在[桌子]上。|shu1 zai4 [zhuo1 zi5] shang4.|本は机の上にあります。
+椅子|这把[椅子]很舒服。|這把[椅子]很舒服。|zhe4 ba3 [yi3 zi5] hen3 shu1 fu5.|この椅子は座り心地がいいです。
+床|猫在[床]上睡觉。|貓在[床]上睡覺。|mao1 zai4 [chuang2] shang4 shui4 jiao4.|猫がベッドの上で寝ています。
+杯子|这个[杯子]是谁的？|這個[杯子]是誰的？|zhe4 ge4 [bei1 zi5] shi4 shei2 de5?|このコップは誰のですか。
+东西|我去买[东西]。|我去買[東西]。|wo3 qu4 mai3 [dong1 xi5].|買い物に行きます。
+电视|晚上我看[电视]。|晚上我看[電視]。|wan3 shang5 wo3 kan4 [dian4 shi4].|夜はテレビを見ます。
+照片|我们拍张[照片]吧。|我們拍張[照片]吧。|wo3 men5 pai1 zhang1 [zhao4 pian4] ba5.|写真を撮ろう。
+什么|这是[什么]？|這是[什麼]？|zhe4 shi4 [shen2 me5]?|これは何ですか。
+谁|他是[谁]？|他是[誰]？|ta1 shi4 [shei2]?|彼は誰ですか。
+哪里|你住在[哪里]？|你住在[哪裡]？|ni3 zhu4 zai4 [na3 li3]?|どこに住んでいますか。
+什么时候|你[什么时候]回日本？|你[什麼時候]回日本？|ni3 [shen2 me5 shi2 hou5] hui2 ri4 ben3?|いつ日本に帰りますか。
+为什么|你[为什么]学中文？|你[為什麼]學中文？|ni3 [wei4 shen2 me5] xue2 zhong1 wen2?|どうして中国語を勉強しているの？
+怎么|去车站[怎么]走？|去車站[怎麼]走？|qu4 che1 zhan4 [zen3 me5] zou3?|駅へはどう行きますか。
+多少|这个[多少]钱？|這個[多少]錢？|zhe4 ge4 [duo1 shao5] qian2?|これはいくらですか。
+吗|你是学生[吗]？|你是學生[嗎]？|ni3 shi4 xue2 sheng1 [ma5]?|あなたは学生ですか。
+呢|我很好，你[呢]？|我很好，你[呢]？|wo3 hen3 hao3, ni3 [ne5]?|私は元気です。あなたは？
+哪个|你喜欢[哪个]？|你喜歡[哪個]？|ni3 xi3 huan5 [na3 ge4]?|どれが好きですか。
+和|我[和]朋友去上海。|我[和]朋友去上海。|wo3 [he2] peng2 you5 qu4 shang4 hai3.|友達と上海に行きます。
+但是|中文很难，[但是]很有意思。|中文很難，[但是]很有意思。|zhong1 wen2 hen3 nan2, [dan4 shi4] hen3 you3 yi4 si5.|中国語は難しいけど、おもしろいです。
+因为|[因为]下雨，我不去了。|[因為]下雨，我不去了。|[yin1 wei4] xia4 yu3, wo3 bu2 qu4 le5.|雨なので行くのをやめます。
+所以|我很累，[所以]想休息。|我很累，[所以]想休息。|wo3 hen3 lei4, [suo3 yi3] xiang3 xiu1 xi5.|疲れたので休みたいです。
+如果|[如果]你有时间，一起去吧。|[如果]你有時間，一起去吧。|[ru2 guo3] ni3 you3 shi2 jian1, yi4 qi3 qu4 ba5.|もし時間があれば一緒に行こう。
+的|这是我[的]书。|這是我[的]書。|zhe4 shi4 wo3 [de5] shu1.|これは私の本です。
+了|我吃饭[了]。|我吃飯[了]。|wo3 chi1 fan4 [le5].|ご飯を食べました。
+很|今天[很]冷。|今天[很]冷。|jin1 tian1 [hen3] leng3.|今日は寒いです。
+太|[太]好了！|[太]好了！|[tai4] hao3 le5!|よかった！
+也|我[也]是日本人。|我[也]是日本人。|wo3 [ye3] shi4 ri4 ben3 ren2.|私も日本人です。
+都|我们[都]喜欢中国菜。|我們[都]喜歡中國菜。|wo3 men5 [dou1] xi3 huan5 zhong1 guo2 cai4.|私たちはみんな中華料理が好きです。
+正在|我[正在]开会。|我[正在]開會。|wo3 [zheng4 zai4] kai1 hui4.|今会議中です。
+过|你去[过]北京吗？|你去[過]北京嗎？|ni3 qu4 [guo5] bei3 jing1 ma5?|北京に行ったことがありますか。
+这|[这]是我的朋友。|[這]是我的朋友。|[zhe4] shi4 wo3 de5 peng2 you5.|こちらは私の友達です。
+那|[那]是我们的公司。|[那]是我們的公司。|[na4] shi4 wo3 men5 de5 gong1 si1.|あれは私たちの会社です。
+一起|我们[一起]学习吧。|我們[一起]學習吧。|wo3 men5 [yi4 qi3] xue2 xi2 ba5.|一緒に勉強しよう。
+跟|我[跟]你一起去。|我[跟]你一起去。|wo3 [gen1] ni3 yi4 qi3 qu4.|あなたと一緒に行きます。
+从|我[从]日本来。|我[從]日本來。|wo3 [cong2] ri4 ben3 lai2.|日本から来ました。
+比|今天[比]昨天冷。|今天[比]昨天冷。|jin1 tian1 [bi3] zuo2 tian1 leng3.|今日は昨日より寒いです。
+还是|你喝茶[还是]咖啡？|你喝茶[還是]咖啡？|ni3 he1 cha2 [hai2 shi5] ka1 fei1?|お茶にする？それともコーヒー？
+可能|明天[可能]下雨。|明天[可能]下雨。|ming2 tian1 [ke3 neng2] xia4 yu3.|明日はたぶん雨です。
+天气|今天[天气]很好。|今天[天氣]很好。|jin1 tian1 [tian1 qi4] hen3 hao3.|今日はいい天気です。
+下雨|外面在[下雨]。|外面在[下雨]。|wai4 mian4 zai4 [xia4 yu3].|外は雨が降っています。
+雪|北京下[雪]了。|北京下[雪]了。|bei3 jing1 xia4 [xue3] le5.|北京で雪が降りました。
+风|今天[风]很大。|今天[風]很大。|jin1 tian1 [feng1] hen3 da4.|今日は風が強いです。
+太阳|[太阳]出来了。|[太陽]出來了。|[tai4 yang2] chu1 lai5 le5.|太陽が出てきました。
+月亮|今晚的[月亮]很圆。|今晚的[月亮]很圓。|jin1 wan3 de5 [yue4 liang5] hen3 yuan2.|今夜の月はまんまるです。
+山|我喜欢爬[山]。|我喜歡爬[山]。|wo3 xi3 huan5 pa2 [shan1].|山登りが好きです。
+河|这条[河]很长。|這條[河]很長。|zhe4 tiao2 [he2] hen3 chang2.|この川はとても長いです。
+海|我想去[海]边。|我想去[海]邊。|wo3 xiang3 qu4 [hai3] bian1.|海辺に行きたいです。
+花|这些[花]很漂亮。|這些[花]很漂亮。|zhe4 xie1 [hua1] hen3 piao4 liang5.|この花はとてもきれいです。
+树|公园里有很多[树]。|公園裡有很多[樹]。|gong1 yuan2 li3 you3 hen3 duo1 [shu4].|公園には木がたくさんあります。
+狗|我家有一只[狗]。|我家有一隻[狗]。|wo3 jia1 you3 yi4 zhi1 [gou3].|家に犬が1匹います。
+猫|我喜欢[猫]。|我喜歡[貓]。|wo3 xi3 huan5 [mao1].|猫が好きです。
+熊猫|[熊猫]很可爱。|[熊貓]很可愛。|[xiong2 mao1] hen3 ke3 ai4.|パンダはとてもかわいいです。
+鸟|树上有一只[鸟]。|樹上有一隻[鳥]。|shu4 shang4 you3 yi4 zhi1 [niao3].|木の上に鳥が1羽います。
+颜色|你喜欢什么[颜色]？|你喜歡什麼[顏色]？|ni3 xi3 huan5 shen2 me5 [yan2 se4]?|何色が好きですか。
+红色|我想买[红色]的。|我想買[紅色]的。|wo3 xiang3 mai3 [hong2 se4] de5.|赤いのを買いたいです。
+白色|她穿着[白色]的衣服。|她穿著[白色]的衣服。|ta1 chuan1 zhe5 [bai2 se4] de5 yi1 fu5.|彼女は白い服を着ています。
+黑色|我的手机是[黑色]的。|我的手機是[黑色]的。|wo3 de5 shou3 ji1 shi4 [hei1 se4] de5.|私の携帯は黒です。
+绿色|我喜欢[绿色]。|我喜歡[綠色]。|wo3 xi3 huan5 [lv4 se4].|緑が好きです。
+蓝色|今天的天是[蓝色]的。|今天的天是[藍色]的。|jin1 tian1 de5 tian1 shi4 [lan2 se4] de5.|今日の空は青いです。
+黄色|香蕉是[黄色]的。|香蕉是[黃色]的。|xiang1 jiao1 shi4 [huang2 se4] de5.|バナナは黄色です。
+工程师|我是半导体[工程师]。|我是半導體[工程師]。|wo3 shi4 ban4 dao3 ti3 [gong1 cheng2 shi1].|私は半導体エンジニアです。
+半导体|[半导体]行业发展很快。|[半導體]行業發展很快。|[ban4 dao3 ti3] hang2 ye4 fa1 zhan3 hen3 kuai4.|半導体業界は発展が速いです。
+芯片|手机里有很多[芯片]。|手機裡有很多[芯片]。|shou3 ji1 li3 you3 hen3 duo1 [xin1 pian4].|携帯の中にはたくさんのチップがあります。
+工厂|[工厂]在苏州。|[工廠]在蘇州。|[gong1 chang3] zai4 su1 zhou1.|工場は蘇州にあります。
+机器|这台[机器]坏了。|這台[機器]壞了。|zhe4 tai2 [ji1 qi4] huai4 le5.|この機械は壊れました。
+机器人|我在研究[机器人]。|我在研究[機器人]。|wo3 zai4 yan2 jiu1 [ji1 qi4 ren2].|ロボットを研究しています。
+电脑|我的[电脑]很慢。|我的[電腦]很慢。|wo3 de5 [dian4 nao3] hen3 man4.|私のパソコンはとても遅いです。
+软件|这个[软件]很好用。|這個[軟件]很好用。|zhe4 ge4 [ruan3 jian4] hen3 hao3 yong4.|このソフトはとても使いやすいです。
+设计|她负责电路[设计]。|她負責電路[設計]。|ta1 fu4 ze2 dian4 lu4 [she4 ji4].|彼女は回路設計を担当しています。
+测试|明天要做[测试]。|明天要做[測試]。|ming2 tian1 yao4 zuo4 [ce4 shi4].|明日テストをします。
+数据|请把[数据]发给我。|請把[數據]發給我。|qing3 ba3 [shu4 ju4] fa1 gei3 wo3.|データを送ってください。
+问题|有[问题]吗？|有[問題]嗎？|you3 [wen4 ti2] ma5?|質問はありますか。
+会议|下午有[会议]。|下午有[會議]。|xia4 wu3 you3 [hui4 yi4].|午後に会議があります。
+客户|[客户]明天来工厂。|[客戶]明天來工廠。|[ke4 hu4] ming2 tian1 lai2 gong1 chang3.|お客様が明日工場に来ます。
+质量|[质量]很重要。|[質量]很重要。|[zhi4 liang4] hen3 zhong4 yao4.|品質は重要です。
+技术|这家公司的[技术]很好。|這家公司的[技術]很好。|zhe4 jia1 gong1 si1 de5 [ji4 shu4] hen3 hao3.|この会社の技術はすばらしいです。
+研究|我在大学做[研究]。|我在大學做[研究]。|wo3 zai4 da4 xue2 zuo4 [yan2 jiu1].|大学で研究をしています。
+实验|[实验]成功了！|[實驗]成功了！|[shi2 yan4] cheng2 gong1 le5!|実験が成功しました！
+加班|今天又要[加班]。|今天又要[加班]。|jin1 tian1 you4 yao4 [jia1 ban1].|今日も残業です。
+邮件|我给你发了[邮件]。|我給你發了[郵件]。|wo3 gei3 ni3 fa1 le5 [you2 jian4].|メールを送りました。
+控制|用电脑[控制]机器人。|用電腦[控制]機器人。|yong4 dian4 nao3 [kong4 zhi4] ji1 qi4 ren2.|パソコンでロボットを制御します。
+系统|[系统]出问题了。|[系統]出問題了。|[xi4 tong3] chu1 wen4 ti2 le5.|システムに問題が発生しました。
+传感器|这个[传感器]很小。|這個[傳感器]很小。|zhe4 ge4 [chuan2 gan3 qi4] hen3 xiao3.|このセンサーはとても小さいです。
+声音|你的[声音]很好听。|你的[聲音]很好聽。|ni3 de5 [sheng1 yin1] hen3 hao3 ting1.|あなたの声はとてもきれいです。`.trim().split('\n').forEach(l=>{const[k,s,t,p,j]=l.split('|');EX[k]={s,t,p,j}});
+RAW.forEach(w=>{w.ex=EX[w.s+'#'+w.ja]||EX[w.s]||null});
+// ===== HSK3級レベル単語セット [目安レベル|簡体|繁體|ピンイン|意味] =====
+const BYSP={};RAW.forEach(w=>{BYSP[w.s+'|'+w.p]=w});
+const HSK=`HSK1|爱|愛|ai4|愛する
+HSK1|八|=|ba1|8
+HSK1|爸爸|=|ba4 ba5|お父さん
+HSK1|杯子|=|bei1 zi5|コップ
+HSK1|北京|=|bei3 jing1|北京
+HSK1|本|=|ben3|〜冊（量詞）
+HSK1|不|=|bu4|〜ない（否定）
+HSK1|不客气|不客氣|bu2 ke4 qi5|どういたしまして
+HSK1|菜|=|cai4|料理・野菜
+HSK1|茶|=|cha2|お茶
+HSK1|吃|=|chi1|食べる
+HSK1|出租车|出租車|chu1 zu1 che1|タクシー
+HSK1|打电话|打電話|da3 dian4 hua4|電話をかける
+HSK1|大|=|da4|大きい
+HSK1|的|=|de5|〜の
+HSK1|点|點|dian3|〜時
+HSK1|电脑|電腦|dian4 nao3|パソコン
+HSK1|电视|電視|dian4 shi4|テレビ
+HSK1|电影|電影|dian4 ying3|映画
+HSK1|东西|東西|dong1 xi5|物
+HSK1|都|=|dou1|みんな・全部
+HSK1|读|讀|du2|読む
+HSK1|对不起|對不起|dui4 bu5 qi3|ごめんなさい
+HSK1|多|=|duo1|多い
+HSK1|多少|=|duo1 shao5|いくつ・いくら
+HSK1|儿子|兒子|er2 zi5|息子
+HSK1|二|=|er4|2
+HSK1|饭店|飯店|fan4 dian4|ホテル・レストラン
+HSK1|飞机|飛機|fei1 ji1|飛行機
+HSK1|分钟|分鐘|fen1 zhong1|〜分間
+HSK1|高兴|高興|gao1 xing4|うれしい
+HSK1|个|個|ge4|〜個（量詞）
+HSK1|工作|=|gong1 zuo4|働く・仕事
+HSK1|狗|=|gou3|犬
+HSK1|汉语|漢語|han4 yu3|中国語
+HSK1|好|=|hao3|良い
+HSK1|号|號|hao4|〜日・番号
+HSK1|喝|=|he1|飲む
+HSK1|和|=|he2|〜と
+HSK1|很|=|hen3|とても
+HSK1|后面|後面|hou4 mian4|後ろ
+HSK1|回|=|hui2|帰る
+HSK1|会|會|hui4|できる（習得）
+HSK1|几|幾|ji3|いくつ
+HSK1|家|=|jia1|家
+HSK1|叫|=|jiao4|〜という名前だ・呼ぶ
+HSK1|今天|=|jin1 tian1|今日
+HSK1|九|=|jiu3|9
+HSK1|开|開|kai1|開ける・運転する
+HSK1|看|=|kan4|見る
+HSK1|看见|看見|kan4 jian4|見える・目にする
+HSK1|块|塊|kuai4|元（口語）
+HSK1|来|來|lai2|来る
+HSK1|老师|老師|lao3 shi1|先生
+HSK1|了|=|le5|〜した（完了）
+HSK1|冷|=|leng3|寒い
+HSK1|里|裡|li3|〜の中
+HSK1|零|=|ling2|0
+HSK1|六|=|liu4|6
+HSK1|妈妈|媽媽|ma1 ma5|お母さん
+HSK1|吗|嗎|ma5|〜か？
+HSK1|买|買|mai3|買う
+HSK1|猫|貓|mao1|猫
+HSK1|没关系|沒關係|mei2 guan1 xi5|大丈夫です
+HSK1|没有|沒有|mei2 you3|ない・持っていない
+HSK1|米饭|米飯|mi3 fan4|ご飯
+HSK1|名字|=|ming2 zi5|名前
+HSK1|明天|=|ming2 tian1|明日
+HSK1|哪|=|na3|どれ・どの
+HSK1|哪儿|哪兒|nar3|どこ
+HSK1|那|=|na4|それ・あれ
+HSK1|呢|=|ne5|〜は？
+HSK1|能|=|neng2|できる（能力・条件）
+HSK1|你|=|ni3|あなた
+HSK1|年|=|nian2|年
+HSK1|女儿|女兒|nv3 er2|娘
+HSK1|朋友|=|peng2 you5|友達
+HSK1|漂亮|=|piao4 liang5|きれい
+HSK1|苹果|蘋果|ping2 guo3|リンゴ
+HSK1|七|=|qi1|7
+HSK1|前面|=|qian2 mian4|前
+HSK1|钱|錢|qian2|お金
+HSK1|请|請|qing3|どうぞ・〜してください
+HSK1|去|=|qu4|行く
+HSK1|热|熱|re4|暑い・熱い
+HSK1|人|=|ren2|人
+HSK1|认识|認識|ren4 shi5|知り合う
+HSK1|三|=|san1|3
+HSK1|商店|=|shang1 dian4|店
+HSK1|上|=|shang4|上
+HSK1|上午|=|shang4 wu3|午前
+HSK1|少|=|shao3|少ない
+HSK1|谁|誰|shei2|誰
+HSK1|什么|什麼|shen2 me5|何
+HSK1|十|=|shi2|10
+HSK1|时候|時候|shi2 hou5|〜のとき
+HSK1|是|=|shi4|〜である
+HSK1|书|書|shu1|本
+HSK1|水|=|shui3|水
+HSK1|水果|=|shui3 guo3|果物
+HSK1|睡觉|睡覺|shui4 jiao4|寝る
+HSK1|说|說|shuo1|話す
+HSK1|四|=|si4|4
+HSK1|岁|歲|sui4|〜歳
+HSK1|他|=|ta1|彼
+HSK1|她|=|ta1|彼女
+HSK1|太|=|tai4|〜すぎる
+HSK1|天气|天氣|tian1 qi4|天気
+HSK1|听|聽|ting1|聞く
+HSK1|同学|同學|tong2 xue2|同級生
+HSK1|喂|=|wei4|もしもし
+HSK1|我|=|wo3|私
+HSK1|我们|我們|wo3 men5|私たち
+HSK1|五|=|wu3|5
+HSK1|喜欢|喜歡|xi3 huan5|好き
+HSK1|下|=|xia4|下・次の
+HSK1|下午|=|xia4 wu3|午後
+HSK1|下雨|=|xia4 yu3|雨が降る
+HSK1|先生|=|xian1 sheng5|〜さん（男性）・夫
+HSK1|现在|現在|xian4 zai4|今
+HSK1|想|=|xiang3|〜したい・思う
+HSK1|小|=|xiao3|小さい
+HSK1|小姐|=|xiao3 jie3|〜さん（若い女性）
+HSK1|些|=|xie1|いくつか
+HSK1|写|寫|xie3|書く
+HSK1|谢谢|謝謝|xie4 xie5|ありがとう
+HSK1|星期|=|xing1 qi1|週・曜日
+HSK1|学生|學生|xue2 sheng1|学生
+HSK1|学习|學習|xue2 xi2|勉強する
+HSK1|学校|學校|xue2 xiao4|学校
+HSK1|一|=|yi1|1
+HSK1|一点儿|一點兒|yi4 dianr3|少し
+HSK1|衣服|=|yi1 fu5|服
+HSK1|医生|醫生|yi1 sheng1|医者
+HSK1|医院|醫院|yi1 yuan4|病院
+HSK1|椅子|=|yi3 zi5|椅子
+HSK1|有|=|you3|ある・持っている
+HSK1|月|=|yue4|月
+HSK1|在|=|zai4|〜にいる・ある
+HSK1|再见|再見|zai4 jian4|さようなら
+HSK1|怎么|怎麼|zen3 me5|どうやって
+HSK1|怎么样|怎麼樣|zen3 me5 yang4|どうですか
+HSK1|这|這|zhe4|これ・この
+HSK1|这儿|這兒|zher4|ここ
+HSK1|中国|中國|zhong1 guo2|中国
+HSK1|中午|=|zhong1 wu3|昼
+HSK1|住|=|zhu4|住む
+HSK1|桌子|=|zhuo1 zi5|机
+HSK1|字|=|zi4|字
+HSK1|昨天|=|zuo2 tian1|昨日
+HSK1|坐|=|zuo4|座る・乗る
+HSK1|做|=|zuo4|する・作る
+HSK1|吧|=|ba5|〜しよう・〜でしょう
+HSK1|白|=|bai2|白い
+HSK1|百|=|bai3|百
+HSK1|帮助|幫助|bang1 zhu4|助ける
+HSK1|报纸|報紙|bao4 zhi3|新聞（紙）
+HSK1|比|=|bi3|〜より
+HSK1|别|別|bie2|〜しないで
+HSK1|宾馆|賓館|bin1 guan3|ホテル
+HSK1|长|長|chang2|長い
+HSK1|唱歌|=|chang4 ge1|歌う
+HSK1|出|=|chu1|出る
+HSK1|穿|=|chuan1|着る・はく
+HSK1|次|=|ci4|〜回
+HSK1|从|從|cong2|〜から
+HSK1|错|錯|cuo4|間違い
+HSK1|打篮球|打籃球|da3 lan2 qiu2|バスケットボールをする
+HSK1|大家|=|da4 jia1|みなさん
+HSK1|到|=|dao4|着く・〜まで
+HSK1|得|=|de5|（様態補語）
+HSK1|等|=|deng3|待つ
+HSK1|弟弟|=|di4 di5|弟
+HSK1|第一|=|di4 yi1|第一・最初
+HSK1|懂|=|dong3|わかる
+HSK1|对|對|dui4|正しい・〜に対して
+HSK1|房间|房間|fang2 jian1|部屋
+HSK1|非常|=|fei1 chang2|非常に
+HSK1|服务员|服務員|fu2 wu4 yuan2|店員
+HSK1|高|=|gao1|高い
+HSK1|告诉|告訴|gao4 su5|知らせる・伝える
+HSK1|哥哥|=|ge1 ge5|兄
+HSK1|给|給|gei3|あげる・〜に
+HSK1|公共汽车|=|gong1 gong4 qi4 che1|バス
+HSK1|公司|=|gong1 si1|会社
+HSK1|贵|貴|gui4|（値段が）高い
+HSK1|过|過|guo5|〜したことがある
+HSK1|还|還|hai2|まだ・さらに
+HSK1|孩子|=|hai2 zi5|子ども
+HSK1|好吃|=|hao3 chi1|おいしい
+HSK1|黑|=|hei1|黒い
+HSK1|红|紅|hong2|赤い
+HSK1|欢迎|歡迎|huan1 ying2|歓迎する
+HSK1|回答|=|hui2 da2|答える
+HSK1|机场|機場|ji1 chang3|空港
+HSK1|鸡蛋|雞蛋|ji1 dan4|卵
+HSK1|件|=|jian4|〜着・〜件
+HSK1|教室|=|jiao4 shi4|教室
+HSK1|姐姐|=|jie3 jie5|姉
+HSK1|介绍|介紹|jie4 shao4|紹介する
+HSK1|进|進|jin4|入る
+HSK1|近|=|jin4|近い
+HSK1|就|=|jiu4|すぐ・まさに
+HSK1|觉得|覺得|jue2 de5|〜と思う
+HSK1|咖啡|=|ka1 fei1|コーヒー
+HSK1|开始|開始|kai1 shi3|始める
+HSK1|考试|考試|kao3 shi4|試験
+HSK1|可能|=|ke3 neng2|たぶん
+HSK1|可以|=|ke3 yi3|〜してよい
+HSK1|课|課|ke4|授業
+HSK1|快|=|kuai4|速い
+HSK1|快乐|快樂|kuai4 le4|楽しい
+HSK1|累|=|lei4|疲れた
+HSK1|离|離|li2|〜から（距離）
+HSK1|两|兩|liang3|2つ
+HSK1|路|=|lu4|道
+HSK1|旅游|旅遊|lv3 you2|旅行する
+HSK1|卖|賣|mai4|売る
+HSK1|慢|=|man4|遅い
+HSK1|忙|=|mang2|忙しい
+HSK1|每|=|mei3|毎〜
+HSK1|妹妹|=|mei4 mei5|妹
+HSK1|门|門|men2|ドア
+HSK1|面条|麵條|mian4 tiao2|麺
+HSK1|男|=|nan2|男
+HSK1|您|=|nin2|あなた（敬称）
+HSK1|牛奶|=|niu2 nai3|牛乳
+HSK1|女|=|nv3|女
+HSK1|旁边|旁邊|pang2 bian1|そば・隣
+HSK1|跑步|=|pao3 bu4|ジョギングする
+HSK1|便宜|=|pian2 yi5|安い
+HSK1|票|=|piao4|チケット
+HSK1|妻子|=|qi1 zi5|妻
+HSK1|起床|=|qi3 chuang2|起きる
+HSK1|千|=|qian1|千
+HSK1|铅笔|鉛筆|qian1 bi3|鉛筆
+HSK1|晴|=|qing2|晴れ
+HSK1|去年|=|qu4 nian2|去年
+HSK1|让|讓|rang4|〜させる
+HSK1|日|=|ri4|日
+HSK1|上班|=|shang4 ban1|出勤する
+HSK1|身体|身體|shen1 ti3|体
+HSK1|生病|=|sheng1 bing4|病気になる
+HSK1|生日|=|sheng1 ri4|誕生日
+HSK1|时间|時間|shi2 jian1|時間
+HSK1|事情|=|shi4 qing5|事・用事
+HSK1|手表|手錶|shou3 biao3|腕時計
+HSK1|手机|手機|shou3 ji1|携帯電話
+HSK1|说话|說話|shuo1 hua4|話をする
+HSK1|送|=|song4|送る・贈る
+HSK1|虽然|雖然|sui1 ran2|〜だけれども
+HSK1|但是|=|dan4 shi4|しかし
+HSK1|它|=|ta1|それ（物・動物）
+HSK1|踢足球|=|ti1 zu2 qiu2|サッカーをする
+HSK1|题|題|ti2|問題
+HSK1|跳舞|=|tiao4 wu3|踊る
+HSK1|外|=|wai4|外
+HSK1|完|=|wan2|終わる
+HSK1|玩|=|wan2|遊ぶ
+HSK1|晚上|=|wan3 shang5|夜
+HSK1|往|=|wang3|〜へ（方向）
+HSK1|为什么|為什麼|wei4 shen2 me5|なぜ
+HSK1|问|問|wen4|尋ねる
+HSK1|问题|問題|wen4 ti2|問題・質問
+HSK1|西瓜|=|xi1 gua1|スイカ
+HSK1|希望|=|xi1 wang4|希望する
+HSK1|洗|=|xi3|洗う
+HSK1|小时|小時|xiao3 shi2|〜時間
+HSK1|笑|=|xiao4|笑う
+HSK1|新|=|xin1|新しい
+HSK1|姓|=|xing4|姓は〜という
+HSK1|休息|=|xiu1 xi5|休む
+HSK1|雪|=|xue3|雪
+HSK1|颜色|顏色|yan2 se4|色
+HSK1|眼睛|=|yan3 jing5|目
+HSK1|羊肉|=|yang2 rou4|羊肉
+HSK1|药|藥|yao4|薬
+HSK1|要|=|yao4|欲しい・〜するつもり
+HSK1|也|=|ye3|〜も
+HSK1|一下|=|yi2 xia4|ちょっと（〜する）
+HSK1|已经|已經|yi3 jing1|すでに
+HSK1|一起|=|yi4 qi3|一緒に
+HSK1|意思|=|yi4 si5|意味
+HSK1|因为|因為|yin1 wei4|なぜなら
+HSK1|所以|=|suo3 yi3|だから
+HSK1|阴|陰|yin1|曇り
+HSK1|游泳|=|you2 yong3|泳ぐ
+HSK1|右边|右邊|you4 bian1|右側
+HSK1|鱼|魚|yu2|魚
+HSK1|远|遠|yuan3|遠い
+HSK1|运动|運動|yun4 dong4|運動
+HSK1|再|=|zai4|再び・また
+HSK1|早上|=|zao3 shang5|朝
+HSK1|丈夫|=|zhang4 fu5|夫
+HSK1|找|=|zhao3|探す
+HSK1|着|著|zhe5|〜している（持続）
+HSK1|真|=|zhen1|本当に
+HSK1|正在|=|zheng4 zai4|〜している最中
+HSK1|知道|=|zhi1 dao5|知っている
+HSK1|准备|準備|zhun3 bei4|準備する
+HSK1|走|=|zou3|歩く・出発する
+HSK1|最|=|zui4|最も
+HSK1|左边|左邊|zuo3 bian1|左側
+HSK2|阿姨|=|a1 yi2|おばさん
+HSK2|啊|=|a5|〜ね・〜よ（語気）
+HSK2|矮|=|ai3|背が低い
+HSK2|爱好|愛好|ai4 hao4|趣味
+HSK2|安静|安靜|an1 jing4|静かな
+HSK2|把|=|ba3|〜を（処置）
+HSK2|班|=|ban1|クラス
+HSK2|搬|=|ban1|運ぶ・引っ越す
+HSK2|半|=|ban4|半分
+HSK2|办法|辦法|ban4 fa3|方法
+HSK2|办公室|辦公室|ban4 gong1 shi4|オフィス
+HSK2|帮忙|幫忙|bang1 mang2|手伝う
+HSK2|包|=|bao1|かばん・包む
+HSK2|饱|飽|bao3|お腹いっぱい
+HSK2|北方|=|bei3 fang1|北方
+HSK2|被|=|bei4|〜される（受け身）
+HSK2|鼻子|=|bi2 zi5|鼻
+HSK2|比较|比較|bi3 jiao4|比較的・比べる
+HSK2|比赛|比賽|bi3 sai4|試合
+HSK2|笔记本|筆記本|bi3 ji4 ben3|ノート・ノートPC
+HSK2|必须|必須|bi4 xu1|必ず〜しなければならない
+HSK2|变化|變化|bian4 hua4|変化
+HSK2|别人|別人|bie2 ren2|他人
+HSK2|冰箱|=|bing1 xiang1|冷蔵庫
+HSK2|不但|=|bu2 dan4|〜だけでなく
+HSK2|而且|=|er2 qie3|しかも
+HSK2|菜单|菜單|cai4 dan1|メニュー
+HSK2|参加|參加|can1 jia1|参加する
+HSK2|草|=|cao3|草
+HSK2|层|層|ceng2|〜階
+HSK2|差|=|cha4|劣る・足りない
+HSK2|超市|=|chao1 shi4|スーパー
+HSK2|衬衫|襯衫|chen4 shan1|シャツ
+HSK2|成绩|成績|cheng2 ji4|成績
+HSK2|城市|=|cheng2 shi4|都市
+HSK2|迟到|遲到|chi2 dao4|遅刻する
+HSK2|除了|=|chu2 le5|〜を除いて
+HSK2|船|=|chuan2|船
+HSK2|春|=|chun1|春
+HSK2|词典|詞典|ci2 dian3|辞書
+HSK2|聪明|聰明|cong1 ming5|賢い
+HSK2|打扫|打掃|da3 sao3|掃除する
+HSK2|打算|=|da3 suan4|〜するつもり
+HSK2|带|帶|dai4|持つ・連れる
+HSK2|担心|擔心|dan1 xin1|心配する
+HSK2|蛋糕|=|dan4 gao1|ケーキ
+HSK2|当然|當然|dang1 ran2|もちろん
+HSK2|地|=|de5|（連用修飾）〜に
+HSK2|灯|燈|deng1|明かり
+HSK2|地方|=|di4 fang5|場所
+HSK2|地铁|地鐵|di4 tie3|地下鉄
+HSK2|地图|地圖|di4 tu2|地図
+HSK2|电梯|電梯|dian4 ti1|エレベーター
+HSK2|电子邮件|電子郵件|dian4 zi3 you2 jian4|電子メール
+HSK2|东|東|dong1|東
+HSK2|冬|=|dong1|冬
+HSK2|动物|動物|dong4 wu4|動物
+HSK2|短|=|duan3|短い
+HSK2|段|=|duan4|〜区切り・期間
+HSK2|锻炼|鍛鍊|duan4 lian4|鍛える
+HSK2|多么|多麼|duo1 me5|なんと〜
+HSK2|饿|餓|e4|お腹がすいた
+HSK2|耳朵|=|er3 duo5|耳
+HSK2|发烧|發燒|fa1 shao1|熱が出る
+HSK2|发现|發現|fa1 xian4|発見する
+HSK2|方便|=|fang1 bian4|便利
+HSK2|放|=|fang4|置く
+HSK2|放心|=|fang4 xin1|安心する
+HSK2|分|=|fen1|分ける・〜分
+HSK2|复习|複習|fu4 xi2|復習する
+HSK2|附近|=|fu4 jin4|付近
+HSK2|干净|乾淨|gan1 jing4|清潔な
+HSK2|感冒|=|gan3 mao4|風邪をひく
+HSK2|感兴趣|感興趣|gan3 xing4 qu4|興味がある
+HSK2|刚才|剛才|gang1 cai2|さっき
+HSK2|个子|個子|ge4 zi5|背丈
+HSK2|根据|根據|gen1 ju4|〜によると
+HSK2|跟|=|gen1|〜と
+HSK2|更|=|geng4|さらに
+HSK2|公斤|=|gong1 jin1|キログラム
+HSK2|公园|公園|gong1 yuan2|公園
+HSK2|故事|=|gu4 shi5|物語
+HSK2|刮风|颳風|gua1 feng1|風が吹く
+HSK2|关|關|guan1|閉める
+HSK2|关系|關係|guan1 xi4|関係
+HSK2|关心|關心|guan1 xin1|気にかける
+HSK2|关于|關於|guan1 yu2|〜について
+HSK2|国家|國家|guo2 jia1|国
+HSK2|果汁|=|guo3 zhi1|ジュース
+HSK2|过去|過去|guo4 qu4|過去・過ぎていく
+HSK2|还是|還是|hai2 shi5|それとも・やはり
+HSK2|害怕|=|hai4 pa4|怖がる
+HSK2|黑板|=|hei1 ban3|黒板
+HSK2|后来|後來|hou4 lai2|その後
+HSK2|护照|護照|hu4 zhao4|パスポート
+HSK2|花|=|hua1|花・（お金を）使う
+HSK2|画|畫|hua4|描く・絵
+HSK2|坏|壞|huai4|悪い・壊れた
+HSK2|环境|環境|huan2 jing4|環境
+HSK2|换|換|huan4|換える
+HSK2|黄河|黃河|huang2 he2|黄河
+HSK2|会议|會議|hui4 yi4|会議
+HSK2|或者|=|huo4 zhe3|あるいは
+HSK2|几乎|幾乎|ji1 hu1|ほとんど
+HSK2|机会|機會|ji1 hui4|機会
+HSK2|极|極|ji2|極めて
+HSK2|记得|記得|ji4 de5|覚えている
+HSK2|季节|季節|ji4 jie2|季節
+HSK2|检查|檢查|jian3 cha2|検査する
+HSK2|简单|簡單|jian3 dan1|簡単
+HSK2|健康|=|jian4 kang1|健康
+HSK2|见面|見面|jian4 mian4|会う
+HSK2|讲|講|jiang3|話す・説明する
+HSK2|教|=|jiao1|教える
+HSK2|角|=|jiao3|角（0.1元）
+HSK2|脚|腳|jiao3|足
+HSK2|接|=|jie1|迎える・受ける
+HSK2|街道|=|jie1 dao4|通り
+HSK2|结婚|結婚|jie2 hun1|結婚する
+HSK2|结束|結束|jie2 shu4|終わる
+HSK2|节目|節目|jie2 mu4|番組
+HSK2|节日|節日|jie2 ri4|祝日
+HSK2|解决|解決|jie3 jue2|解決する
+HSK2|借|=|jie4|借りる・貸す
+HSK2|经常|經常|jing1 chang2|いつも・よく
+HSK2|经过|經過|jing1 guo4|通る・経る
+HSK2|经理|經理|jing1 li3|マネージャー
+HSK2|久|=|jiu3|長い間
+HSK2|旧|舊|jiu4|古い
+HSK2|句子|=|ju4 zi5|文
+HSK2|决定|決定|jue2 ding4|決める
+HSK2|可爱|可愛|ke3 ai4|かわいい
+HSK2|渴|=|ke3|のどが渇いた
+HSK2|刻|=|ke4|15分
+HSK2|客人|=|ke4 ren2|客
+HSK2|空调|空調|kong1 tiao2|エアコン
+HSK2|口|=|kou3|口・〜人（家族）
+HSK2|哭|=|ku1|泣く
+HSK2|裤子|褲子|ku4 zi5|ズボン
+HSK2|筷子|=|kuai4 zi5|箸
+HSK2|蓝|藍|lan2|青い
+HSK2|老|=|lao3|年老いた・古い
+HSK2|离开|離開|li2 kai1|離れる
+HSK2|礼物|禮物|li3 wu4|プレゼント
+HSK2|历史|歷史|li4 shi3|歴史
+HSK2|脸|臉|lian3|顔
+HSK2|练习|練習|lian4 xi2|練習する
+HSK2|辆|輛|liang4|〜台（車）
+HSK2|聊天|=|liao2 tian1|おしゃべりする
+HSK2|了解|瞭解|liao3 jie3|理解する
+HSK2|邻居|鄰居|lin2 ju1|隣人
+HSK2|留学|留學|liu2 xue2|留学する
+HSK2|楼|樓|lou2|建物・〜階
+HSK2|绿|綠|lv4|緑の
+HSK2|马|馬|ma3|馬
+HSK2|马上|馬上|ma3 shang4|すぐに
+HSK2|满意|滿意|man3 yi4|満足する
+HSK2|帽子|=|mao4 zi5|帽子
+HSK2|米|=|mi3|メートル・米
+HSK2|面包|麵包|mian4 bao1|パン
+HSK2|明白|=|ming2 bai5|わかる
+HSK2|拿|=|na2|持つ・取る
+HSK2|奶奶|=|nai3 nai5|（父方の）祖母
+HSK2|南|=|nan2|南
+HSK2|难|難|nan2|難しい
+HSK2|难过|難過|nan2 guo4|悲しい
+HSK2|年级|年級|nian2 ji2|学年
+HSK2|年轻|年輕|nian2 qing1|若い
+HSK2|鸟|鳥|niao3|鳥
+HSK2|努力|=|nu3 li4|努力する
+HSK2|爬山|=|pa2 shan1|山に登る
+HSK2|盘子|盤子|pan2 zi5|皿
+HSK2|胖|=|pang4|太っている
+HSK2|啤酒|=|pi2 jiu3|ビール
+HSK2|葡萄|=|pu2 tao5|ブドウ
+HSK2|普通话|普通話|pu3 tong1 hua4|標準中国語
+HSK2|其实|其實|qi2 shi2|実は
+HSK2|其他|=|qi2 ta1|その他
+HSK2|奇怪|=|qi2 guai4|おかしい
+HSK2|骑|騎|qi2|（自転車などに）乗る
+HSK2|起飞|起飛|qi3 fei1|離陸する
+HSK2|起来|起來|qi3 lai2|起き上がる
+HSK2|清楚|=|qing1 chu5|はっきりしている
+HSK2|请假|請假|qing3 jia4|休暇を取る
+HSK2|秋|=|qiu1|秋
+HSK2|裙子|=|qun2 zi5|スカート
+HSK2|然后|然後|ran2 hou4|それから
+HSK2|热情|熱情|re4 qing2|親切な・熱心な
+HSK2|认为|認為|ren4 wei2|〜と考える
+HSK2|认真|認真|ren4 zhen1|真面目な
+HSK2|容易|=|rong2 yi4|簡単
+HSK2|如果|=|ru2 guo3|もし
+HSK2|伞|傘|san3|傘
+HSK2|上网|上網|shang4 wang3|ネットをする
+HSK2|生气|生氣|sheng1 qi4|怒る
+HSK2|声音|聲音|sheng1 yin1|音・声
+HSK2|世界|=|shi4 jie4|世界
+HSK2|试|試|shi4|試す
+HSK2|瘦|=|shou4|やせている
+HSK2|叔叔|=|shu1 shu5|おじさん
+HSK2|舒服|=|shu1 fu5|気持ちいい
+HSK2|树|樹|shu4|木
+HSK2|数学|數學|shu4 xue2|数学
+HSK2|刷牙|=|shua1 ya2|歯を磨く
+HSK2|双|雙|shuang1|〜足・ペア
+HSK2|水平|=|shui3 ping2|レベル
+HSK2|司机|司機|si1 ji1|運転手
+HSK2|太阳|太陽|tai4 yang2|太陽
+HSK2|特别|特別|te4 bie2|特に
+HSK2|疼|=|teng2|痛い
+HSK2|提高|=|ti2 gao1|高める
+HSK2|体育|體育|ti3 yu4|体育・スポーツ
+HSK2|甜|=|tian2|甘い
+HSK2|条|條|tiao2|〜本（細長い物）
+HSK2|同事|=|tong2 shi4|同僚
+HSK2|同意|=|tong2 yi4|同意する
+HSK2|头发|頭髮|tou2 fa5|髪
+HSK2|突然|=|tu1 ran2|突然
+HSK2|图书馆|圖書館|tu2 shu1 guan3|図書館
+HSK2|腿|=|tui3|脚（もも〜足首）
+HSK2|完成|=|wan2 cheng2|完成する
+HSK2|碗|=|wan3|お椀
+HSK2|万|萬|wan4|万
+HSK2|忘记|忘記|wang4 ji4|忘れる
+HSK2|为|為|wei4|〜のために
+HSK2|为了|為了|wei4 le5|〜のために
+HSK2|位|=|wei4|〜名（敬意）
+HSK2|文化|=|wen2 hua4|文化
+HSK2|西|=|xi1|西
+HSK2|习惯|習慣|xi2 guan4|習慣・慣れる
+HSK2|洗手间|洗手間|xi3 shou3 jian1|お手洗い
+HSK2|洗澡|=|xi3 zao3|お風呂に入る
+HSK2|夏|=|xia4|夏
+HSK2|先|=|xian1|まず
+HSK2|相同|=|xiang1 tong2|同じ
+HSK2|相信|=|xiang1 xin4|信じる
+HSK2|香蕉|=|xiang1 jiao1|バナナ
+HSK2|像|=|xiang4|〜に似ている
+HSK2|向|=|xiang4|〜に向かって
+HSK2|小心|=|xiao3 xin1|気をつける
+HSK2|校长|校長|xiao4 zhang3|校長
+HSK2|新闻|新聞|xin1 wen2|ニュース
+HSK2|新鲜|新鮮|xin1 xian1|新鮮な
+HSK2|信用卡|=|xin4 yong4 ka3|クレジットカード
+HSK2|行李箱|=|xing2 li5 xiang1|スーツケース
+HSK2|熊猫|熊貓|xiong2 mao1|パンダ
+HSK2|需要|=|xu1 yao4|必要とする
+HSK2|选择|選擇|xuan3 ze2|選ぶ
+HSK2|要求|=|yao1 qiu2|要求する
+HSK2|爷爷|爺爺|ye2 ye5|（父方の）祖父
+HSK2|一般|=|yi4 ban1|普通
+HSK2|一边|一邊|yi4 bian1|〜しながら
+HSK2|一定|=|yi2 ding4|必ず
+HSK2|一共|=|yi2 gong4|全部で
+HSK2|一会儿|一會兒|yi2 huir4|しばらく
+HSK2|一样|一樣|yi2 yang4|同じ
+HSK2|以后|以後|yi3 hou4|以後
+HSK2|以前|=|yi3 qian2|以前
+HSK2|以为|以為|yi3 wei2|〜と思い込む
+HSK2|音乐|音樂|yin1 yue4|音楽
+HSK2|银行|銀行|yin2 hang2|銀行
+HSK2|饮料|飲料|yin3 liao4|飲み物
+HSK2|应该|應該|ying1 gai1|〜すべき
+HSK2|影响|影響|ying3 xiang3|影響
+HSK2|用|=|yong4|使う
+HSK2|游戏|遊戲|you2 xi4|ゲーム
+HSK2|有名|=|you3 ming2|有名な
+HSK2|又|=|you4|また
+HSK2|遇到|=|yu4 dao4|出会う
+HSK2|元|=|yuan2|元（通貨）
+HSK2|愿意|願意|yuan4 yi4|〜したいと思う
+HSK2|月亮|=|yue4 liang5|月
+HSK2|越|=|yue4|〜すればするほど
+HSK2|云|雲|yun2|雲
+HSK2|站|=|zhan4|立つ・駅
+HSK2|张|張|zhang1|〜枚
+HSK2|长|長|zhang3|成長する
+HSK2|着急|著急|zhao2 ji2|焦る
+HSK2|照顾|照顧|zhao4 gu5|世話をする
+HSK2|照片|=|zhao4 pian4|写真
+HSK2|照相机|照相機|zhao4 xiang4 ji1|カメラ
+HSK2|只|=|zhi3|ただ〜だけ
+HSK2|只有|=|zhi3 you3|〜してこそ
+HSK2|才|=|cai2|やっと・〜してこそ
+HSK2|中间|中間|zhong1 jian1|真ん中
+HSK2|中文|=|zhong1 wen2|中国語
+HSK2|终于|終於|zhong1 yu2|ついに
+HSK2|种|種|zhong3|〜種類
+HSK2|重要|=|zhong4 yao4|重要な
+HSK2|周末|週末|zhou1 mo4|週末
+HSK2|主要|=|zhu3 yao4|主な
+HSK2|祝|=|zhu4|祈る
+HSK2|注意|=|zhu4 yi4|注意する
+HSK2|字典|=|zi4 dian3|字典
+HSK2|自己|=|zi4 ji3|自分
+HSK2|总是|總是|zong3 shi4|いつも
+HSK2|最近|=|zui4 jin4|最近
+HSK2|作业|作業|zuo4 ye4|宿題
+HSK2|作用|=|zuo4 yong4|作用・役割
+HSK3|姥姥|=|lao3 lao5|（母方の）祖母
+HSK3|孙子|孫子|sun1 zi5|孫
+HSK3|儿童|兒童|er2 tong2|児童
+HSK3|大人|=|da4 ren5|大人
+HSK3|男孩|=|nan2 hai2|男の子
+HSK3|女孩|=|nv3 hai2|女の子
+HSK3|老人|=|lao3 ren2|お年寄り
+HSK3|家长|家長|jia1 zhang3|保護者
+HSK3|亲戚|親戚|qin1 qi5|親戚
+HSK3|老板|老闆|lao3 ban3|店主・社長
+HSK3|员工|員工|yuan2 gong1|従業員
+HSK3|记者|記者|ji4 zhe3|記者
+HSK3|警察|=|jing3 cha2|警察
+HSK3|护士|護士|hu4 shi5|看護師
+HSK3|演员|演員|yan3 yuan2|俳優
+HSK3|工人|=|gong1 ren2|労働者
+HSK3|厨师|廚師|chu2 shi1|料理人
+HSK3|导游|導遊|dao3 you2|ガイド
+HSK3|留学生|留學生|liu2 xue2 sheng1|留学生
+HSK3|外国人|外國人|wai4 guo2 ren2|外国人
+HSK3|客户|客戶|ke4 hu4|顧客
+HSK3|餐厅|餐廳|can1 ting1|レストラン
+HSK3|食堂|=|shi2 tang2|食堂
+HSK3|咖啡馆|咖啡館|ka1 fei1 guan3|カフェ
+HSK3|火车站|火車站|huo3 che1 zhan4|鉄道駅
+HSK3|车站|車站|che1 zhan4|駅・停留所
+HSK3|停车场|停車場|ting2 che1 chang3|駐車場
+HSK3|药店|藥店|yao4 dian4|薬局
+HSK3|书店|書店|shu1 dian4|本屋
+HSK3|邮局|郵局|you2 ju2|郵便局
+HSK3|商场|商場|shang1 chang3|ショッピングモール
+HSK3|市场|市場|shi4 chang3|市場
+HSK3|广场|廣場|guang3 chang3|広場
+HSK3|博物馆|博物館|bo2 wu4 guan3|博物館
+HSK3|电影院|電影院|dian4 ying3 yuan4|映画館
+HSK3|体育馆|體育館|ti3 yu4 guan3|体育館
+HSK3|大学|大學|da4 xue2|大学
+HSK3|宿舍|=|su4 she4|寮
+HSK3|厨房|廚房|chu2 fang2|台所
+HSK3|客厅|客廳|ke4 ting1|リビング
+HSK3|卧室|臥室|wo4 shi4|寝室
+HSK3|窗户|窗戶|chuang1 hu5|窓
+HSK3|沙发|沙發|sha1 fa1|ソファ
+HSK3|农村|農村|nong2 cun1|農村
+HSK3|首都|=|shou3 du1|首都
+HSK3|国外|國外|guo2 wai4|国外
+HSK3|外国|外國|wai4 guo2|外国
+HSK3|早饭|早飯|zao3 fan4|朝ご飯
+HSK3|午饭|午飯|wu3 fan4|昼ご飯
+HSK3|晚饭|晚飯|wan3 fan4|晩ご飯
+HSK3|饺子|餃子|jiao3 zi5|ギョーザ
+HSK3|包子|=|bao1 zi5|中華まん
+HSK3|肉|=|rou4|肉
+HSK3|鸡肉|雞肉|ji1 rou4|鶏肉
+HSK3|猪肉|豬肉|zhu1 rou4|豚肉
+HSK3|牛肉|=|niu2 rou4|牛肉
+HSK3|蔬菜|=|shu1 cai4|野菜
+HSK3|土豆|=|tu3 dou4|ジャガイモ
+HSK3|西红柿|西紅柿|xi1 hong2 shi4|トマト
+HSK3|汤|湯|tang1|スープ
+HSK3|糖|=|tang2|砂糖・あめ
+HSK3|盐|鹽|yan2|塩
+HSK3|酒|=|jiu3|酒
+HSK3|可乐|可樂|ke3 le4|コーラ
+HSK3|零食|=|ling2 shi2|おやつ
+HSK3|外卖|外賣|wai4 mai4|デリバリー
+HSK3|味道|=|wei4 dao5|味
+HSK3|辣|=|la4|辛い
+HSK3|酸|=|suan1|酸っぱい
+HSK3|咸|鹹|xian2|しょっぱい
+HSK3|香|=|xiang1|いい香り
+HSK3|点菜|點菜|dian3 cai4|料理を注文する
+HSK3|牙|=|ya2|歯
+HSK3|嘴|=|zui3|口
+HSK3|头|頭|tou2|頭
+HSK3|手|=|shou3|手
+HSK3|肚子|=|du4 zi5|お腹
+HSK3|咳嗽|=|ke2 sou5|咳をする
+HSK3|头疼|頭疼|tou2 teng2|頭が痛い
+HSK3|今年|=|jin1 nian2|今年
+HSK3|明年|=|ming2 nian2|来年
+HSK3|后天|後天|hou4 tian1|あさって
+HSK3|前天|=|qian2 tian1|おととい
+HSK3|夜里|夜裡|ye4 li5|夜中
+HSK3|假期|=|jia4 qi1|休暇
+HSK3|寒假|=|han2 jia4|冬休み
+HSK3|暑假|=|shu3 jia4|夏休み
+HSK3|春节|春節|chun1 jie2|春節（旧正月）
+HSK3|半天|=|ban4 tian1|半日・長い間
+HSK3|刚|剛|gang1|〜したばかり
+HSK3|当时|當時|dang1 shi2|当時
+HSK3|将来|將來|jiang1 lai2|将来
+HSK3|每天|=|mei3 tian1|毎日
+HSK3|开车|開車|kai1 che1|車を運転する
+HSK3|停|=|ting2|止まる・止める
+HSK3|骑车|騎車|qi2 che1|自転車に乗る
+HSK3|走路|=|zou3 lu4|歩く
+HSK3|跑|=|pao3|走る
+HSK3|跳|=|tiao4|跳ぶ
+HSK3|收|=|shou1|受け取る
+HSK3|寄|=|ji4|郵送する
+HSK3|发|發|fa1|送る・出す
+HSK3|打开|打開|da3 kai1|開ける
+HSK3|进来|進來|jin4 lai2|入ってくる
+HSK3|出去|=|chu1 qu4|出ていく
+HSK3|回来|回來|hui2 lai2|帰ってくる
+HSK3|躺|=|tang3|横になる
+HSK3|醒|=|xing3|目が覚める
+HSK3|戴|=|dai4|（帽子・眼鏡を）身につける
+HSK3|脱|脫|tuo1|脱ぐ
+HSK3|付钱|付錢|fu4 qian2|お金を払う
+HSK3|收到|=|shou1 dao4|受け取る
+HSK3|找到|=|zhao3 dao4|見つける
+HSK3|看到|=|kan4 dao4|目にする
+HSK3|听到|聽到|ting1 dao4|耳にする
+HSK3|想到|=|xiang3 dao4|思いつく
+HSK3|记住|記住|ji4 zhu4|しっかり覚える
+HSK3|学会|學會|xue2 hui4|習得する
+HSK3|练|練|lian4|練習する
+HSK3|预习|預習|yu4 xi2|予習する
+HSK3|毕业|畢業|bi4 ye4|卒業する
+HSK3|上课|上課|shang4 ke4|授業に出る
+HSK3|下课|下課|xia4 ke4|授業が終わる
+HSK3|下班|=|xia4 ban1|退勤する
+HSK3|加班|=|jia1 ban1|残業する
+HSK3|请客|請客|qing3 ke4|ごちそうする
+HSK3|约|約|yue1|約束する・誘う
+HSK3|讨论|討論|tao3 lun4|話し合う
+HSK3|表示|=|biao3 shi4|表す
+HSK3|回复|回覆|hui2 fu4|返信する
+HSK3|联系|聯繫|lian2 xi4|連絡する
+HSK3|感谢|感謝|gan3 xie4|感謝する
+HSK3|抱歉|=|bao4 qian4|すまないと思う
+HSK3|原谅|原諒|yuan2 liang4|許す
+HSK3|反对|反對|fan3 dui4|反対する
+HSK3|支持|=|zhi1 chi2|支持する
+HSK3|怀疑|懷疑|huai2 yi2|疑う
+HSK3|讨厌|討厭|tao3 yan4|嫌う
+HSK3|计划|計劃|ji4 hua4|計画
+HSK3|修|=|xiu1|修理する
+HSK3|使用|=|shi3 yong4|使用する
+HSK3|做饭|做飯|zuo4 fan4|ご飯を作る
+HSK3|收拾|=|shou1 shi5|片付ける
+HSK3|搬家|=|ban1 jia1|引っ越す
+HSK3|租|=|zu1|借りる（有料）
+HSK3|生活|=|sheng1 huo2|生活
+HSK3|看书|看書|kan4 shu1|本を読む
+HSK3|拍照|=|pai1 zhao4|写真を撮る
+HSK3|旅行|=|lv3 xing2|旅行する
+HSK3|出差|=|chu1 chai1|出張する
+HSK3|参观|參觀|can1 guan1|見学する
+HSK3|访问|訪問|fang3 wen4|訪問する
+HSK3|理解|=|li3 jie3|理解する
+HSK3|得|=|dei3|〜しなければならない
+HSK3|敢|=|gan3|〜する勇気がある
+HSK3|告别|告別|gao4 bie2|別れを告げる
+HSK3|喊|=|han3|叫ぶ
+HSK3|谈|談|tan2|話し合う
+HSK3|念|=|nian4|声に出して読む
+HSK3|翻译|翻譯|fan1 yi4|翻訳する
+HSK3|解释|解釋|jie3 shi4|説明する
+HSK3|继续|繼續|ji4 xu4|続ける
+HSK3|改|=|gai3|直す・変える
+HSK3|变|變|bian4|変わる
+HSK3|变成|變成|bian4 cheng2|〜に変わる
+HSK3|成为|成為|cheng2 wei2|〜になる
+HSK3|发生|發生|fa1 sheng1|起こる
+HSK3|出现|出現|chu1 xian4|現れる
+HSK3|增加|=|zeng1 jia1|増える
+HSK3|减少|減少|jian3 shao3|減る
+HSK3|进步|進步|jin4 bu4|進歩する
+HSK3|成功|=|cheng2 gong1|成功する
+HSK3|失败|失敗|shi1 bai4|失敗する
+HSK3|赢|贏|ying2|勝つ
+HSK3|输|輸|shu1|負ける
+HSK3|报名|報名|bao4 ming2|申し込む
+HSK3|排队|排隊|pai2 dui4|列に並ぶ
+HSK3|来得及|來得及|lai2 de5 ji2|間に合う
+HSK3|来不及|來不及|lai2 bu5 ji2|間に合わない
+HSK3|陪|=|pei2|付き添う
+HSK3|送给|=|song4 gei3|〜に贈る
+HSK3|还钱|還錢|huan2 qian2|お金を返す
+HSK3|省钱|省錢|sheng3 qian2|節約する
+HSK3|赚钱|賺錢|zhuan4 qian2|お金を稼ぐ
+HSK3|存|=|cun2|預ける・保存する
+HSK3|取|=|qu3|受け取る・引き出す
+HSK3|刷卡|=|shua1 ka3|カードで払う
+HSK3|扫码|掃碼|sao3 ma3|QRコードを読み取る
+HSK3|好看|=|hao3 kan4|きれい・面白い
+HSK3|难看|難看|nan2 kan4|みっともない
+HSK3|好听|好聽|hao3 ting1|（音が）きれい
+HSK3|好玩|=|hao3 wan2|楽しい
+HSK3|有意思|=|you3 yi4 si5|面白い
+HSK3|没意思|沒意思|mei2 yi4 si5|つまらない
+HSK3|开心|開心|kai1 xin1|楽しい
+HSK3|幸福|=|xing4 fu2|幸せ
+HSK3|闲|閒|xian2|暇な
+HSK3|早|=|zao3|早い
+HSK3|晚|=|wan3|遅い
+HSK3|脏|髒|zang1|汚い
+HSK3|吵|=|chao3|うるさい・言い争う
+HSK3|热闹|熱鬧|re4 nao5|にぎやか
+HSK3|麻烦|麻煩|ma2 fan5|面倒
+HSK3|复杂|複雜|fu4 za2|複雑
+HSK3|正常|=|zheng4 chang2|正常
+HSK3|友好|=|you3 hao3|友好的
+HSK3|假|=|jia3|偽の
+HSK3|全|=|quan2|全部の
+HSK3|满|滿|man3|いっぱいの
+HSK3|空|=|kong1|空っぽの
+HSK3|厚|=|hou4|厚い
+HSK3|薄|=|bao2|薄い
+HSK3|轻|輕|qing1|軽い
+HSK3|重|=|zhong4|重い
+HSK3|深|=|shen1|深い
+HSK3|浅|淺|qian3|浅い
+HSK3|亮|=|liang4|明るい
+HSK3|暗|=|an4|暗い
+HSK3|暖和|=|nuan3 huo5|暖かい
+HSK3|凉快|涼快|liang2 kuai5|涼しい
+HSK3|危险|危險|wei1 xian3|危ない
+HSK3|安全|=|an1 quan2|安全
+HSK3|流行|=|liu2 xing2|流行の
+HSK3|合适|合適|he2 shi4|ちょうどいい
+HSK3|厉害|厲害|li4 hai5|すごい
+HSK3|有用|=|you3 yong4|役に立つ
+HSK3|事|=|shi4|事・用事
+HSK3|意见|意見|yi4 jian4|意見
+HSK3|主意|=|zhu3 yi5|アイデア
+HSK3|想法|=|xiang3 fa3|考え
+HSK3|原因|=|yuan2 yin1|原因
+HSK3|结果|結果|jie2 guo3|結果
+HSK3|经验|經驗|jing1 yan4|経験
+HSK3|能力|=|neng2 li4|能力
+HSK3|兴趣|興趣|xing4 qu4|興味
+HSK3|梦想|夢想|meng4 xiang3|夢
+HSK3|目标|目標|mu4 biao1|目標
+HSK3|位置|=|wei4 zhi4|位置
+HSK3|方向|=|fang1 xiang4|方向
+HSK3|北|=|bei3|北
+HSK3|天|=|tian1|日・空
+HSK3|天空|=|tian1 kong1|空
+HSK3|风|風|feng1|風
+HSK3|雨|=|yu3|雨
+HSK3|星星|=|xing1 xing5|星
+HSK3|山|=|shan1|山
+HSK3|河|=|he2|川
+HSK3|海|=|hai3|海
+HSK3|湖|=|hu2|湖
+HSK3|宠物|寵物|chong3 wu4|ペット
+HSK3|牛|=|niu2|牛
+HSK3|羊|=|yang2|羊
+HSK3|猪|豬|zhu1|豚
+HSK3|鸡|雞|ji1|鶏
+HSK3|卡|=|ka3|カード
+HSK3|洗衣机|洗衣機|xi3 yi1 ji1|洗濯機
+HSK3|勺子|=|shao2 zi5|スプーン
+HSK3|刀|=|dao1|ナイフ
+HSK3|钱包|錢包|qian2 bao1|財布
+HSK3|钥匙|鑰匙|yao4 shi5|鍵
+HSK3|眼镜|眼鏡|yan3 jing4|眼鏡
+HSK3|鞋|=|xie2|靴
+HSK3|袜子|襪子|wa4 zi5|靴下
+HSK3|外套|=|wai4 tao4|コート
+HSK3|毛衣|=|mao2 yi1|セーター
+HSK3|书包|書包|shu1 bao1|学校かばん
+HSK3|本子|=|ben3 zi5|ノート
+HSK3|笔|筆|bi3|ペン
+HSK3|纸|紙|zhi3|紙
+HSK3|信|=|xin4|手紙
+HSK3|车|車|che1|車
+HSK3|自行车|自行車|zi4 xing2 che1|自転車
+HSK3|汽车|汽車|qi4 che1|自動車
+HSK3|公交车|公交車|gong1 jiao1 che1|バス
+HSK3|火车|火車|huo3 che1|列車
+HSK3|行李|=|xing2 li5|荷物
+HSK3|电话|電話|dian4 hua4|電話
+HSK3|短信|=|duan3 xin4|ショートメッセージ
+HSK3|邮件|郵件|you2 jian4|メール
+HSK3|网|網|wang3|ネット
+HSK3|网站|網站|wang3 zhan4|ウェブサイト
+HSK3|软件|軟件|ruan3 jian4|ソフトウェア
+HSK3|视频|視頻|shi4 pin2|動画
+HSK3|歌|=|ge1|歌
+HSK3|杂志|雜誌|za2 zhi4|雑誌
+HSK3|小说|小說|xiao3 shuo1|小説
+HSK3|课文|課文|ke4 wen2|教科書の本文
+HSK3|生词|生詞|sheng1 ci2|新出単語
+HSK3|汉字|漢字|han4 zi4|漢字
+HSK3|语言|語言|yu3 yan2|言語
+HSK3|外语|外語|wai4 yu3|外国語
+HSK3|英语|英語|ying1 yu3|英語
+HSK3|答案|=|da2 an4|答え
+HSK3|科学|科學|ke1 xue2|科学
+HSK3|艺术|藝術|yi4 shu4|芸術
+HSK3|专业|專業|zhuan1 ye4|専攻
+HSK3|研究生|=|yan2 jiu1 sheng1|大学院生
+HSK3|教授|=|jiao4 shou4|教授
+HSK3|工程师|工程師|gong1 cheng2 shi1|エンジニア
+HSK3|工厂|工廠|gong1 chang3|工場
+HSK3|机器|機器|ji1 qi4|機械
+HSK3|机器人|機器人|ji1 qi4 ren2|ロボット
+HSK3|技术|技術|ji4 shu4|技術
+HSK3|质量|質量|zhi4 liang4|品質
+HSK3|数据|數據|shu4 ju4|データ
+HSK3|实验|實驗|shi2 yan4|実験
+HSK3|研究|=|yan2 jiu1|研究する
+HSK3|工资|工資|gong1 zi1|給料
+HSK3|面试|面試|mian4 shi4|面接
+HSK3|工作日|=|gong1 zuo4 ri4|平日
+HSK3|开会|開會|kai1 hui4|会議をする
+HSK3|办|辦|ban4|処理する
+HSK3|负责|負責|fu4 ze2|担当する
+HSK3|同学们|同學們|tong2 xue2 men5|クラスのみんな
+HSK3|每个|每個|mei3 ge4|それぞれの
+HSK3|别的|別的|bie2 de5|ほかの
+HSK3|所有|=|suo3 you3|すべての
+HSK3|大概|=|da4 gai4|だいたい
+HSK3|差不多|=|cha4 bu5 duo1|ほぼ同じ・だいたい
+HSK3|大约|大約|da4 yue1|約
+HSK3|左右|=|zuo3 you4|〜くらい
+HSK3|已|=|yi3|すでに
+HSK3|还有|還有|hai2 you3|それから・まだある
+HSK3|可是|=|ke3 shi4|しかし
+HSK3|不过|不過|bu2 guo4|ただし
+HSK3|另外|=|ling4 wai4|ほかに
+HSK3|而|=|er2|そして・しかし
+HSK3|并且|並且|bing4 qie3|しかも
+HSK3|因此|=|yin1 ci3|そのため
+HSK3|于是|於是|yu2 shi4|そこで
+HSK3|只要|=|zhi3 yao4|〜しさえすれば
+HSK3|要是|=|yao4 shi5|もし
+HSK3|即使|=|ji2 shi3|たとえ〜でも
+HSK3|那么|那麼|na4 me5|それでは・そんなに
+HSK3|这么|這麼|zhe4 me5|こんなに
+HSK3|怎么办|怎麼辦|zen3 me5 ban4|どうしよう
+HSK3|多久|=|duo1 jiu3|どのくらい（時間）
+HSK3|哪里|哪裡|na3 li3|どこ
+HSK3|这里|這裡|zhe4 li3|ここ
+HSK3|那里|那裡|na4 li3|そこ
+HSK3|那儿|那兒|nar4|そこ
+HSK3|上面|=|shang4 mian4|上の方
+HSK3|下面|=|xia4 mian4|下の方
+HSK3|里面|裡面|li3 mian4|中
+HSK3|外面|=|wai4 mian4|外
+HSK3|对面|對面|dui4 mian4|向かい
+HSK3|中心|=|zhong1 xin1|中心
+HSK3|到处|到處|dao4 chu4|至る所
+HSK3|一直|=|yi4 zhi2|ずっと・まっすぐ
+HSK3|常常|=|chang2 chang2|よく
+HSK3|有时候|有時候|you3 shi2 hou5|ときどき
+HSK3|马上就|馬上就|ma3 shang4 jiu4|もうすぐ
+HSK3|刚刚|剛剛|gang1 gang1|たった今
+HSK3|先后|先後|xian1 hou4|前後して
+HSK3|最后|最後|zui4 hou4|最後
+HSK3|本来|本來|ben3 lai2|もともと
+HSK3|原来|原來|yuan2 lai2|なんと・もともと
+HSK3|其中|=|qi2 zhong1|その中
+HSK3|尤其|=|you2 qi2|とりわけ
+HSK3|特点|特點|te4 dian3|特徴
+HSK3|方面|=|fang1 mian4|方面
+HSK3|部分|=|bu4 fen5|部分
+HSK3|情况|情況|qing2 kuang4|状況
+HSK3|条件|條件|tiao2 jian4|条件
+HSK3|内容|內容|nei4 rong2|内容
+HSK3|信息|=|xin4 xi1|情報
+HSK3|消息|=|xiao1 xi5|知らせ
+HSK3|活动|活動|huo2 dong4|活動・イベント
+HSK3|运动员|運動員|yun4 dong4 yuan2|スポーツ選手
+HSK3|足球|=|zu2 qiu2|サッカー
+HSK3|篮球|籃球|lan2 qiu2|バスケットボール
+HSK3|画画|畫畫|hua4 hua4|絵を描く
+HSK3|唱|=|chang4|歌う
+HSK3|节|節|jie2|〜コマ（授業）・祝日
+HSK3|周|週|zhou1|週
+HSK3|号码|號碼|hao4 ma3|番号
+HSK3|密码|密碼|mi4 ma3|パスワード
+HSK3|地址|=|di4 zhi3|住所
+HSK3|年龄|年齡|nian2 ling2|年齢
+HSK3|性别|性別|xing4 bie2|性別
+HSK3|国籍|國籍|guo2 ji2|国籍
+HSK3|身份证|身份證|shen1 fen4 zheng4|身分証
+HSK3|价格|價格|jia4 ge2|価格
+HSK3|价钱|價錢|jia4 qian2|値段
+HSK3|打折|=|da3 zhe2|割引する
+HSK3|免费|免費|mian3 fei4|無料
+HSK3|新年|=|xin1 nian2|新年
+HSK3|快递|快遞|kuai4 di4|宅配便
+HSK3|包裹|=|bao1 guo3|小包
+HSK3|门口|門口|men2 kou3|入口
+HSK3|路口|=|lu4 kou3|交差点
+HSK3|红绿灯|紅綠燈|hong2 lv4 deng1|信号
+HSK3|左转|左轉|zuo3 zhuan3|左折する
+HSK3|右转|右轉|you4 zhuan3|右折する
+HSK3|一直走|=|yi4 zhi2 zou3|まっすぐ行く
+HSK3|堵车|堵車|du3 che1|渋滞する
+HSK3|迷路|=|mi2 lu4|道に迷う
+HSK3|晚点|晚點|wan3 dian3|遅延する
+HSK3|准时|準時|zhun3 shi2|時間どおり
+HSK3|座位|=|zuo4 wei4|座席
+HSK3|房子|=|fang2 zi5|家（建物）
+HSK3|房租|=|fang2 zu1|家賃
+HSK3|电|電|dian4|電気
+HSK3|水电费|水電費|shui3 dian4 fei4|光熱費
+HSK3|垃圾|=|la1 ji1|ゴミ
+HSK3|扔|=|reng1|捨てる・投げる
+HSK3|借书|借書|jie4 shu1|本を借りる
+HSK3|还书|還書|huan2 shu1|本を返す
+HSK3|春天|=|chun1 tian1|春
+HSK3|夏天|=|xia4 tian1|夏
+HSK3|秋天|=|qiu1 tian1|秋
+HSK3|冬天|=|dong1 tian1|冬
+HSK3|温度|溫度|wen1 du4|温度
+HSK3|度|=|du4|〜度
+HSK3|晴天|=|qing2 tian1|晴れの日
+HSK3|阴天|陰天|yin1 tian1|曇りの日
+HSK3|下雪|=|xia4 xue3|雪が降る
+HSK3|天气预报|天氣預報|tian1 qi4 yu4 bao4|天気予報
+HSK3|心情|=|xin1 qing2|気分
+HSK3|感觉|感覺|gan3 jue2|感じる
+HSK3|愉快|=|yu2 kuai4|愉快な
+HSK3|紧张|緊張|jin3 zhang1|緊張する
+HSK3|激动|激動|ji1 dong4|興奮する
+HSK3|失望|=|shi1 wang4|がっかりする
+HSK3|伤心|傷心|shang1 xin1|悲しむ
+HSK3|羡慕|羨慕|xian4 mu4|うらやむ
+HSK3|骄傲|驕傲|jiao1 ao4|誇りに思う
+HSK3|无聊|無聊|wu2 liao2|退屈
+HSK3|困|睏|kun4|眠い
+HSK3|放假|=|fang4 jia4|休みになる
+HSK3|旅馆|旅館|lv3 guan3|旅館
+HSK3|景色|=|jing3 se4|景色
+HSK3|照|=|zhao4|（写真を）撮る・照らす
+HSK3|风景|風景|feng1 jing3|風景
+HSK3|留|=|liu2|残る・残す
+HSK3|记|記|ji4|記録する・覚える
+HSK3|带来|帶來|dai4 lai2|持ってくる
+HSK3|拿走|=|na2 zou3|持ち去る
+HSK3|放在|=|fang4 zai4|〜に置く
+HSK3|坐下|=|zuo4 xia4|座る
+HSK3|站起来|站起來|zhan4 qi3 lai5|立ち上がる
+HSK3|关门|關門|guan1 men2|閉店する・ドアを閉める
+HSK3|开门|開門|kai1 men2|開店する・ドアを開ける
+HSK3|上车|上車|shang4 che1|乗車する
+HSK3|下车|下車|xia4 che1|降車する
+HSK3|换车|換車|huan4 che1|乗り換える
+HSK3|打车|打車|da3 che1|タクシーを拾う
+HSK3|加油|=|jia1 you2|がんばれ・給油する
+HSK3|帮|幫|bang1|手伝う
+HSK3|等等|=|deng3 deng5|ちょっと待って・など
+HSK3|当|當|dang1|〜になる・〜として
+HSK3|做客|=|zuo4 ke4|お客に行く
+HSK3|见|見|jian4|会う・見る
+HSK3|问好|問好|wen4 hao3|よろしく伝える
+HSK3|欢迎光临|歡迎光臨|huan1 ying2 guang1 lin2|いらっしゃいませ
+HSK3|慢走|=|man4 zou3|お気をつけて
+HSK3|好久不见|好久不見|hao3 jiu3 bu2 jian4|久しぶり
+HSK3|辛苦|=|xin1 ku3|大変だ・お疲れさま
+HSK3|没问题|沒問題|mei2 wen4 ti2|問題ない
+HSK3|不好意思|=|bu4 hao3 yi4 si5|すみません
+HSK3|当然可以|當然可以|dang1 ran2 ke3 yi3|もちろんいいよ
+HSK3|祝贺|祝賀|zhu4 he4|祝う
+HSK3|生日快乐|生日快樂|sheng1 ri4 kuai4 le4|誕生日おめでとう
+HSK3|新年快乐|新年快樂|xin1 nian2 kuai4 le4|あけましておめでとう
+HSK3|干杯|乾杯|gan1 bei1|乾杯`.trim().split('\n').map(l=>{const[c,s,t,p,j]=l.split('|');const b=BYSP[s+'|'+p];
+  return{id:b?b.id:'h:'+s+':'+p,s,t:t==='='?s:t,p,ja:j,cat:c+'目安',ex:b?b.ex:null}});
+
+// ===== 保存 =====
+const KEY='zhVocab.v1';
+let S={set:'basic',prog:{},mine:[],dir:'zh',newPer:10,cats:[],script:'s',voice:'zh-CN',pyFront:false,hzColor:false,pal:true,qtypes:['tj','jt','tn','cz'],qn:10,qsrc:'mix'};
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+const ALL=()=>(S.set==='hsk'?HSK:RAW).concat(S.mine.map(w=>({...w,cat:'マイ単語'})));
+const CATS=()=>{const s=[];ALL().forEach(w=>{if(!s.includes(w.cat))s.push(w.cat)});return s};
+const pool=()=>{const a=ALL();return S.cats.length?a.filter(w=>S.cats.includes(w.cat)):a};
+
+// ===== ピンイン =====
+const TM={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+const SYL=/([A-Za-zü:]+?)([1-5])/g;
+function syl(b,t){b=b.replace(/v|u:/g,'ü').replace(/V|U:/g,'Ü');if(t===5)return b;
+  const lo=b.toLowerCase();let i=lo.search(/[ae]/);if(i<0)i=lo.indexOf('ou');
+  if(i<0){for(let k=lo.length-1;k>=0;k--){if('iouü'.includes(lo[k])){i=k;break}}}
+  if(i<0)return b;const c=lo[i],r=TM[c]?TM[c][t-1]:c;const R=b[i]!==lo[i]?r.toUpperCase():r;return b.slice(0,i)+R+b.slice(i+1)}
+function pyMark(p){return String(p).replace(/([A-Za-zü:]+)([1-5])/g,(m,b,t)=>syl(b,+t))}
+function pyHTML(p){return esc(p).replace(/([A-Za-zü:]+)([1-5])/g,(m,b,t)=>`<span class="t${t}">${syl(b,+t)}</span>`)}
+function tones(p){return(String(p).match(/[A-Za-zü:]+[1-5]/g)||[]).map(x=>+x.slice(-1))}
+function normPy(s){return String(s).trim().split(/\s+/).filter(Boolean).map(tok=>{if(/[1-5]$/.test(tok))return tok.replace(/ü/g,'v');let t=5;
+  const b=[...tok].map(c=>{for(const k in TM){const i=TM[k].indexOf(c);if(i>=0){t=i+1;return k}}return c}).join('');return b.replace(/ü/g,'v')+t}).join(' ')}
+const pyPlain=p=>pyMark(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s']/g,'').toLowerCase();
+
+// ===== 表示ヘルパー =====
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=o=>S.script==='t'?o.t:o.s; // 簡体/繁體
+const H=w=>T(w);
+function hzHTML(w){const h=H(w);const ch=[...h],ts=tones(w.p);
+  if(S.hzColor&&ch.length===ts.length)return ch.map((c,i)=>`<span class="t${ts[i]}">${esc(c)}</span>`).join('');return esc(h)}
+function exParts(s){const m=s.match(/^([\s\S]*?)\[([\s\S]*?)\]([\s\S]*)$/);return m?[m[1],m[2],m[3]]:[s,'','']}
+const plain=s=>String(s).replace(/[\[\]]/g,'');
+function exZh(ex,mode){const[a,b,c]=exParts(T(ex));if(!b)return esc(a);return esc(a)+(mode==='blank'?'<span class="blank">＿＿</span>':'<mark>'+esc(b)+'</mark>')+esc(c)}
+function exPy(ex){const[a,b,c]=exParts(ex.p||'');return b?pyHTML(a)+'<mark>'+pyHTML(b)+'</mark>'+pyHTML(c):pyHTML(a)}
+function exBlock(ex){return`<div class="ex"><div class="s zh">${exZh(ex)}</div>${ex.p?`<div class="r py">${exPy(ex)}</div>`:''}${ex.j?`<div class="j">${esc(ex.j)}</div>`:''}<button class="spk" style="margin-top:8px;padding:6px 12px;font-size:13px" data-say="${esc(plain(T(ex)))}">🔊 例文</button></div>`}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+function applyScript(){document.body.classList.toggle('trad',S.script==='t');$('#logo').textContent=S.script==='t'?'漢語':'汉语'}
+
+// ===== 間隔反復 =====
+const DAY=864e5,IV=[0,1,3,7,16,35];
+const now=()=>Date.now();
+const P=id=>S.prog[id];
+function rate(w,g){let p=S.prog[w.id]||{box:0,due:0,seen:0};p.seen++;
+  if(g===0){p.box=0;p.due=now()+60e3}
+  else if(g===1){p.box=Math.max(1,p.box);p.due=now()+DAY*Math.max(1,IV[p.box]/2)}
+  else if(g===2){p.box=Math.min(5,p.box+1);p.due=now()+DAY*IV[p.box]}
+  else{p.box=Math.min(5,p.box+2);p.due=now()+DAY*IV[p.box]}
+  S.prog[w.id]=p;save()}
+
+// ===== 音声 =====
+let zhVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices(),L=(S.voice||'zh-CN').toLowerCase();const n=v=>v.lang.toLowerCase().replace('_','-');
+  zhVoice=vs.find(v=>n(v)===L)||vs.find(v=>n(v).startsWith('zh')&&(L==='zh-tw'?/tw|hant/.test(n(v)):/cn|hans/.test(n(v))))||vs.find(v=>n(v).startsWith('zh')&&!/hk|yue/.test(n(v)))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function hasTTS(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
+function noTTS(t){const d=$('#ttsBox');d.innerHTML=`この画面では読み上げが使えません。<a href="https://translate.google.com/?sl=${S.voice==='zh-TW'?'zh-TW':'zh-CN'}&tl=ja&op=translate&text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Google翻訳で「${esc(t)}」を聞く ↗</a><button class="ib" onclick="this.parentNode.classList.remove('on')">✕</button>`;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),8000)}
+function speak(t,ev){if(ev)ev.stopPropagation();if(!hasTTS()){noTTS(t);return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.voice||'zh-CN';u.rate=.8;if(zhVoice)u.voice=zhVoice;speechSynthesis.speak(u);if(!zhVoice)setTimeout(()=>{if(!zhVoice)noTTS(t)},400)}catch(e){noTTS(t)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();speak(b.dataset.say)}},true);
+
+// ===== 画面切り替え =====
+function show(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));window.scrollTo(0,0);
+  if(p==='home')renderHome();if(p==='list')renderList();if(p==='cards'&&!sess)startCards();if(p==='quiz'&&!quiz)quizSetup()}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)};
+
+// ===== 思琪（学習パートナー） =====
+const PSVG='<svg class="msv" viewBox="VB" aria-hidden="true"><g class="hb"><path d="M46 76 Q44 40 80 38 Q116 40 114 76 L114 104 Q80 112 46 104 Z" fill="#1f1714"/></g><g class="bd"><rect x="72" y="106" width="16" height="24" fill="#d8a888"/><path d="M28 180 Q30 132 80 125 Q130 132 132 180 Z" fill="#2f3e5c"/><path d="M68 127 L80 152 L92 127 Z" fill="#fff"/><path d="M68 127 L61 143 L76 152 L80 152 Z" fill="#26324b"/><path d="M92 127 L99 143 L84 152 L80 152 Z" fill="#26324b"/><circle cx="80" cy="162" r="1.7" fill="#c9b27a"/><circle cx="80" cy="173" r="1.7" fill="#c9b27a"/></g><g class="pt"><path d="M95 104 Q121 114 118 146 Q115 158 108 160 Q112 138 92 118 Z" fill="#1f1714"/><ellipse cx="97" cy="108" rx="4.5" ry="3.2" fill="#c9b27a" transform="rotate(30 97 108)"/></g><g class="hd"><ellipse cx="48" cy="86" rx="5" ry="7" fill="#e2b392"/><ellipse cx="112" cy="86" rx="5" ry="7" fill="#e2b392"/><circle cx="47.5" cy="95" r="1.8" fill="#d8b04a"/><circle cx="112.5" cy="95" r="1.8" fill="#d8b04a"/><ellipse cx="80" cy="82" rx="32" ry="36" fill="#efc6a3"/><g class="p blush"><ellipse cx="58" cy="100" rx="5" ry="2.4" fill="#f09a9a"/><ellipse cx="102" cy="100" rx="5" ry="2.4" fill="#f09a9a"/></g><path class="p brL" d="M62 77 L74 75.5" stroke="#1f1714" stroke-width="1.7" stroke-linecap="round" fill="none"/><path class="p brR" d="M86 75.5 L98 77" stroke="#1f1714" stroke-width="1.7" stroke-linecap="round" fill="none"/><g class="p eyeL"><path d="M63 84.5 Q68 82 73 84 L75 83" stroke="#1f1714" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="68" cy="88" rx="3.2" ry="4" fill="#1f1714"/><circle cx="69" cy="86.7" r="1" fill="#fff"/></g><g class="p eyeR"><path d="M97 84.5 Q92 82 87 84 L85 83" stroke="#1f1714" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="92" cy="88" rx="3.2" ry="4" fill="#1f1714"/><circle cx="93" cy="86.7" r="1" fill="#fff"/></g><path class="p hapL" d="M64 89 Q68 84 72 89" stroke="#1f1714" stroke-width="2" fill="none" stroke-linecap="round"/><path class="p hapR" d="M88 89 Q92 84 96 89" stroke="#1f1714" stroke-width="2" fill="none" stroke-linecap="round"/><g class="p tears"><path d="M64 94 Q62 99 64 101.5 Q66.5 99 64 94 Z" fill="#8cc6ec"/><path d="M96 94 Q94 99 96 101.5 Q98.5 99 96 94 Z" fill="#8cc6ec"/></g><path class="p mSmile" d="M74 102 Q81 107 88 101" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><path class="p mOpen" d="M72 100 Q80 112 88 100 Z" fill="#a8463a"/><ellipse class="p mO" cx="80" cy="105" rx="3.4" ry="4.4" fill="#a8463a"/><path class="p mSad" d="M74 106 Q80 101 86 106" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><path class="p mPout" d="M75.5 105 Q80 102.5 84.5 105" stroke="#8a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse class="p mTalk" cx="80" cy="104" rx="4.3" ry="3.2" fill="#a8463a"/><path d="M48 78 Q48 44 80 42 Q112 44 112 78 Q108 60 96 54 Q78 64 54 66 Q50 70 48 78 Z" fill="#1f1714"/></g></svg>';
+const EXC={happy:'smile',surprise:'surprise',wink:'wink',pout:'pout',cry:'sad',shy:'shy'};
+// [簡体, 繁體, ピンイン, 日本語]
+const PL={
+  ok:[['太棒了！','太棒了！','tài bàng le','最高！'],['答对了！','答對了！','dá duì le','正解！'],['很好！','很好！','hěn hǎo','いいね！'],['真厉害！','真厲害！','zhēn lìhai','すごい！']],
+  ng:[['没关系','沒關係','méi guānxi','大丈夫、次いこう'],['差一点！','差一點！','chà yìdiǎn','惜しい！'],['再试一次吧','再試一次吧','zài shì yí cì ba','もう一回やってみよう'],['加油！','加油！','jiāyóu','がんばって！']],
+  hard:[['有点难吧','有點難吧','yǒudiǎn nán ba','ちょっと難しいよね。何回か見れば覚えられるよ'],['慢慢来','慢慢來','mànmàn lái','むー、手ごわいね。ゆっくりでいいよ']],
+  chat:[['加油！','加油！','jiāyóu','がんばって！応援してるよ'],['你喜欢吃小笼包吗？','你喜歡吃小籠包嗎？','nǐ xǐhuan chī xiǎolóngbāo ma','小籠包好き？上海の名物なんだよ'],['我是工程师','我是工程師','wǒ shì gōngchéngshī','私、半導体のエンジニアなの'],['每天学一点','每天學一點','měitiān xué yìdiǎn','毎日ちょっとずつがコツだよ'],['我叫陈思琪','我叫陳思琪','wǒ jiào Chén Sīqí','陈思琪です。スーチーって呼んでね'],['外滩的夜景很美','外灘的夜景很美','Wàitān de yèjǐng hěn měi','外灘（バンド）の夜景はすごくきれいだよ'],['声调很重要哦','聲調很重要哦','shēngdiào hěn zhòngyào o','声調、大事だよ']]
+};
+const streakLine=n=>['了不起！','了不起！','liǎobuqǐ',n+'問連続正解！すごすぎ！'];
+function palSay(where,line,anim,face){
+  const el=$('#pal-'+where);if(!el)return;
+  if(S.pal===false){el.style.display='none';return}
+  el.style.display='flex';
+  const z=el.querySelector('.bzh'),zt=S.script==='t'?line[1]:line[0];z.textContent=zt;z.dataset.say=zt;
+  el.querySelector('.bpy').textContent=line[2];el.querySelector('.bja').textContent=line[3];
+  const b=el.querySelector('.bub');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  const sv=el.querySelector('.msv');
+  if(face||where==='h'){sv.className.baseVal='msv'+(face?' ex-'+EXC[face]:'')}
+  pTalk(sv,zt);
+  if(anim){const f=el.querySelector('.mav');f.classList.remove('hop','sad');void f.offsetWidth;f.classList.add(anim)}
+}
+document.querySelectorAll('.pal .mav').forEach(av=>{const h=av.parentNode.id==='pal-h';av.innerHTML=PSVG.replace('VB',h?'0 4 160 176':'26 18 108 108');
+  if(!h)av.querySelector('.msv').classList.add('ex-wink');
+  av.onclick=()=>palSay(av.parentNode.id.slice(4),pick(PL.chat),'hop',pick(['shy','wink','happy']))});
+function pTalk(sv,t){clearInterval(sv._t);let n=Math.min(22,Math.max(6,Math.round(t.length*1.6))),o=false;
+  sv._t=setInterval(()=>{o=!o&&n>1;sv.classList.toggle('mo',o);if(--n<=0){clearInterval(sv._t);sv.classList.remove('mo')}},130)}
+(function pBlink(){document.querySelectorAll('.pal .msv').forEach(sv=>{if(sv.classList.contains('ex-smile')||!sv.getBoundingClientRect().width)return;
+  const b=()=>{sv.classList.add('blink');setTimeout(()=>sv.classList.remove('blink'),110)};b();if(Math.random()<.25)setTimeout(b,260)});
+  setTimeout(pBlink,2200+Math.random()*2800)})();
+let gapDays=0;try{if(S.lastVisit)gapDays=(Date.now()-S.lastVisit)/864e5}catch(e){}
+S.lastVisit=Date.now();save();
+function palHome(due,seen){
+  const h=new Date().getHours();
+  const g=h<5?['这么晚还在学习啊！','這麼晚還在學習啊！','zhème wǎn hái zài xuéxí a','夜遅くまでえらいね。無理しないでね。']:h<11?['早上好！','早上好！','zǎoshang hǎo','おはよう！']:h<18?['你好！','你好！','nǐ hǎo','こんにちは！']:['晚上好！','晚上好！','wǎnshang hǎo','こんばんは！'];
+  let a,f=null;
+  if(!seen)a=['我叫陈思琪。','我叫陳思琪。','wǒ jiào Chén Sīqí','陈思琪（スーチー）です！上海で半導体エンジニアをしてるよ。一緒に中国語がんばろう！'];
+  else if(gapDays>3){a=['好久不见！','好久不見！','hǎojiǔ bú jiàn','もう、久しぶりじゃん！'+(due?'復習が'+due+'語たまってるよ。少しずつやろう！':'また一緒にやろうね！')];f='pout'}
+  else if(due)a=['一起复习吧！','一起複習吧！','yìqǐ fùxí ba','今日の復習は'+due+'語あるよ。一緒にやろう！'];
+  else a=['学新单词吧！','學新單詞吧！','xué xīn dāncí ba','復習はぜんぶ終わってるよ。新しい単語いってみよう！'];
+  palSay('h',[g[0]+a[0],g[1]+a[1],g[2]+' '+a[2],g[3]+a[3]],null,f);
+}
+$('#palSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pal=b.dataset.m==='1';save();
+  document.querySelectorAll('.pal').forEach(m=>{if(!S.pal)m.style.display='none'});renderHome();
+  if(S.pal){palSay('c',pick(PL.chat),null,'wink');palSay('q',pick(PL.chat),null,'wink')}};
+
+// ===== HOME =====
+function seg(id,attr,val){document.querySelectorAll(id+' button').forEach(b=>b.classList.toggle('on',b.dataset[attr]===String(val)))}
+function renderHome(){
+  applyScript();
+  const a=ALL(),t=now();let due=0,lr=0,ms=0;
+  a.forEach(w=>{const p=P(w.id);if(!p)return;if(p.due<=t)due++;if(p.box>=4)ms++;else lr++});
+  $('#sDue').textContent=due;$('#sLearn').textContent=lr;$('#sMaster').textContent=ms;
+  const seen=lr+ms;$('#sBar').style.width=(seen/a.length*100)+'%';
+  $('#sTotal').textContent=`全${a.length}語中 ${seen}語に着手`;
+  palHome(due,seen);
+  $('#catChips').innerHTML=CATS().map(c=>{const n=a.filter(w=>w.cat===c).length;return`<button class="chip ${S.cats.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)} ${n}</button>`}).join('');
+  seg('#scrSeg','s',S.script);seg('#setSeg','s',S.set||'basic');seg('#dirSeg','d',S.dir);seg('#pyfSeg','v',S.pyFront?1:0);seg('#hzcSeg','v',S.hzColor?1:0);seg('#palSeg','m',S.pal!==false?1:0);
+  $('#newPer').value=S.newPer;$('#voiceSel').value=S.voice||'zh-CN';
+}
+$('#catChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];save();renderHome();sess=null;quiz=null};
+$('#setSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.s===S.set)return;S.set=b.dataset.s;S.cats=[];save();renderHome();sess=null;quiz=null;toast(S.set==='hsk'?'HSK3級レベルのセットに切り替えました':'基本セットに切り替えました')};
+$('#scrSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.script=b.dataset.s;save();renderHome();sess=null;quiz=null};
+$('#dirSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.dir=b.dataset.d;save();renderHome();sess=null;quiz=null};
+$('#pyfSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pyFront=b.dataset.v==='1';save();renderHome()};
+$('#hzcSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.hzColor=b.dataset.v==='1';save();renderHome()};
+$('#newPer').onchange=e=>{S.newPer=+e.target.value;save();sess=null};
+$('#voiceSel').onchange=e=>{S.voice=e.target.value;save();pickVoice();speak(S.script==='t'?'你好，我是陳思琪。':'你好，我是陈思琪。')};
+$('#goCards').onclick=()=>{sess=null;show('cards')};
+$('#goQuiz').onclick=()=>{quiz=null;show('quiz')};
+
+// ===== FLASHCARDS =====
+let sess=null;
+function startCards(){
+  const t=now(),pl=pool();
+  const due=shuffle(pl.filter(w=>P(w.id)&&P(w.id).due<=t));
+  const fresh=pl.filter(w=>!P(w.id)).slice(0,S.newPer);
+  sess={q:[...due,...fresh],i:0,flip:false,done:0,total:due.length+fresh.length,streak:0};
+  if(sess.total)palSay('c',['加油！','加油！','jiāyóu',sess.total+'枚いくよ！がんばろう！'],null,'wink');
+  renderCard();
+}
+function renderCard(){
+  const A=$('#cardArea');
+  if(!sess.q.length){
+    palSay('c',sess.total?['完成了！','完成了！','wánchéng le','今回の分おわり！おつかれさま〜']:['今天没有要复习的','今天沒有要複習的','jīntiān méiyǒu yào fùxí de','今は復習なし！新しい単語やってみる？'],sess.total?'hop':null,sess.total?'happy':'wink');
+    const next=pool().map(w=>P(w.id)).filter(Boolean).map(p=>p.due).sort((a,b)=>a-b)[0];
+    A.innerHTML=`<div class="box empty"><div style="font-size:40px">🎉</div><p><b>今回の分は完了です</b></p><p class="note">${sess.total?sess.total+'語を学習しました。':'今は復習する単語がありません。'}${next?'<br>次の復習：'+new Date(next).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</p>
+    <button class="btn" id="more">新しい単語をさらに学ぶ</button><div style="height:8px"></div><button class="btn ghost" id="toQ">クイズで確認する</button></div>`;
+    $('#more').onclick=()=>{const fresh=pool().filter(w=>!P(w.id)).slice(0,S.newPer);if(!fresh.length){toast('このカテゴリの新出単語はすべて学習済みです');return}sess={q:fresh,i:0,flip:false,done:0,total:fresh.length,streak:0};renderCard()};
+    $('#toQ').onclick=()=>{quiz=null;show('quiz')};
+    return;
+  }
+  const w=sess.q[0],isNew=!P(w.id),front=S.dir==='zh';
+  const pct=sess.total?Math.min(100,sess.done/sess.total*100):0;
+  const other=S.script==='t'?w.s:w.t;
+  A.innerHTML=`<div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="box fc" id="fc">
+    <div class="cat">${esc(w.cat)}${isNew?' ・ <b style="color:var(--accent)">NEW</b>':''}</div>
+    <div class="prog">残り ${sess.q.length}</div>
+    ${front?`<div class="big zh">${hzHTML(w)}</div>${S.pyFront&&!sess.flip?`<div class="pyl py">${pyHTML(w.p)}</div>`:''}`:`<div class="bigja">${esc(w.ja)}</div>`}
+    ${sess.flip?`
+      ${front?'':`<div class="big zh" style="margin-top:10px">${hzHTML(w)}</div>`}
+      <div class="pyl py">${pyHTML(w.p)}</div>
+      ${other!==H(w)?`<div class="alt zh">${S.script==='t'?'簡体字':'繁體字'}：${esc(other)}</div>`:''}
+      ${front?`<div class="mean">${esc(w.ja)}</div>`:''}
+      ${w.ex?exBlock(w.ex):''}
+    `:`<div class="hint">タップして答えを見る</div>`}
+  </div>
+  ${(front||sess.flip)?`<button class="spkbig" id="spk" aria-label="発音を聞く"><span aria-hidden="true">🔊</span> 発音を聞く</button>`:''}
+  ${sess.flip?`<div class="rate" id="rate">
+    <button class="r0" data-g="0">もう一度<small>1分後</small></button>
+    <button class="r1" data-g="1">難しい<small>${lab(w,1)}</small></button>
+    <button class="r2" data-g="2">正解<small>${lab(w,2)}</small></button>
+    <button class="r3" data-g="3">簡単<small>${lab(w,3)}</small></button>
+  </div>`:`<button class="btn full" id="flipBtn">答えを見る</button>`}`;
+  const fl=()=>{if(!sess.flip){sess.flip=true;renderCard();if(!front&&zhVoice)speak(H(w))}};
+  $('#fc').onclick=fl;if($('#flipBtn'))$('#flipBtn').onclick=fl;
+  if($('#spk'))$('#spk').onclick=e=>speak(H(w),e);
+  if($('#rate'))$('#rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;rate(w,g);
+    if(g>=2){sess.streak=(sess.streak||0)+1;const m=[5,10,20,30].includes(sess.streak);palSay('c',m?streakLine(sess.streak):pick(PL.ok),'hop',m?'surprise':'happy')}else{sess.streak=0;palSay('c',pick(g===0?PL.ng:PL.hard),'sad',g===0?'cry':'pout')}
+    sess.q.shift();if(g===0){sess.q.splice(Math.min(3,sess.q.length),0,w)}else sess.done++;sess.flip=false;renderCard()};
+}
+function lab(w,g){const p=P(w.id)||{box:0};let b=p.box;let d;if(g===1)d=Math.max(1,IV[Math.max(1,b)]/2);else if(g===2)d=IV[Math.min(5,b+1)];else d=IV[Math.min(5,b+2)];return d+'日後'}
+document.addEventListener('keydown',e=>{if(!$('#p-cards').classList.contains('on')||!sess||!sess.q.length)return;
+  if(e.code==='Space'){e.preventDefault();if(!sess.flip)$('#fc').click()}
+  if(sess.flip&&'1234'.includes(e.key)){const b=document.querySelector(`#rate [data-g="${+e.key-1}"]`);b&&b.click()}});
+
+// ===== QUIZ =====
+const QT={tj:'漢字→意味',jt:'意味→漢字',tn:'声調あて',rd:'ピンイン→漢字',cz:'例文の穴埋め',sm:'例文の意味',ls:'聞き取り'};
+let quiz=null;
+function okTypes(w){return S.qtypes.filter(t=>{
+  if(t==='cz')return w.ex&&exParts(w.ex.s)[1];
+  if(t==='sm')return w.ex&&w.ex.j;
+  if(t==='tn')return tones(w.p).some(x=>x!==5);
+  if(t==='rd')return tones(w.p).length>0;
+  return true})}
+function quizSetup(){
+  const pl=pool(),nEx=pl.filter(w=>w.ex).length;
+  $('#quizArea').innerHTML=`<div class="box"><label class="sm">出題形式（複数選ぶとミックス出題）</label>
+  <div class="chips" id="qtChips">${Object.entries(QT).map(([k,v])=>`<button class="chip ${S.qtypes.includes(k)?'on':''}" data-k="${k}">${v}</button>`).join('')}</div>
+  <p class="note" style="margin-bottom:0">対象：${S.cats.length?S.cats.map(esc).join('・'):'すべてのカテゴリ'}（${pl.length}語・うち例文あり${nEx}語）<br>「声調あて」は同じ音で声調だけ違う選択肢から正しいものを選びます。「聞き取り」は音声が使える環境向けです。</p></div>
+  <div class="box"><label class="sm">問題数</label>
+  <div class="seg" id="qnSeg">${[10,20,30].map(n=>`<button data-n="${n}" class="${S.qn===n?'on':''}">${n}問</button>`).join('')}</div>
+  <div class="gap"></div><label class="sm">出題範囲</label>
+  <div class="seg" id="qsSeg">${[['mix','学習済み優先'],['weak','苦手な単語'],['rand','ランダム']].map(([k,v])=>`<button data-s="${k}" class="${S.qsrc===k?'on':''}">${v}</button>`).join('')}</div></div>
+  <button class="btn full" id="qStart">クイズを始める</button>`;
+  $('#qtChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;S.qtypes=S.qtypes.includes(k)?S.qtypes.filter(x=>x!==k):[...S.qtypes,k];save();quizSetup()};
+  $('#qnSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.qn=+b.dataset.n;save();quizSetup()};
+  $('#qsSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.qsrc=b.dataset.s;save();quizSetup()};
+  $('#qStart').onclick=startQuiz;
+  palSay('q',['选一个吧','選一個吧','xuǎn yí ge ba','好きな形式を選んでね！'],null,'wink');
+}
+function startQuiz(){
+  if(!S.qtypes.length){toast('出題形式を1つ以上選んでください');return}
+  const pl=pool().filter(w=>okTypes(w).length);
+  if(pl.length<4){toast('出題できる単語が足りません。カテゴリか形式を変えてください');return}
+  let order=null;
+  if(S.qsrc==='weak'){const wk=shuffle(pl.filter(w=>P(w.id)&&P(w.id).box<=1));if(wk.length>=4)order=wk;else toast('苦手な単語がまだ少ないので、学習済み優先で出題します')}
+  if(!order&&S.qsrc==='rand')order=shuffle(pl.slice());
+  if(!order)order=[...shuffle(pl.filter(w=>P(w.id))),...shuffle(pl.filter(w=>!P(w.id)))];
+  const qs=order.slice(0,S.qn).map(w=>{const ts=okTypes(w);return{w,t:ts[Math.random()*ts.length|0]}});
+  quiz={qs,i:0,score:0,ans:null,miss:[],streak:0};palSay('q',['开始吧！','開始吧！','kāishǐ ba','クイズいくよ！'],null,'happy');renderQuiz();
+}
+function distract(w,n,f){const o=shuffle(ALL().filter(x=>x.s!==w.s&&x.ja!==w.ja&&(!f||f(x))));
+  return[...o.filter(x=>x.cat===w.cat),...o.filter(x=>x.cat!==w.cat)].slice(0,n)}
+function toneVariants(p){const sy=String(p).match(/[A-Za-zü:]+[1-5]/g)||[];const base=sy.map(x=>x.slice(0,-1)),t=sy.map(x=>+x.slice(-1));
+  const key=a=>a.join(''),seen=new Set([key(t)]),out=[t];let g=0;
+  const sd=t.slice();for(let i=0;i<sd.length-1;i++)if(t[i]===3&&t[i+1]===3)sd[i]=2;seen.add(key(sd));
+  while(out.length<4&&g++<300){const n=t.slice();const k=t.length>1&&Math.random()<.45?2:1;
+    for(let j=0;j<k;j++){const i=Math.random()*t.length|0;if(n[i]===5)continue;let v;do{v=1+(Math.random()*4|0)}while(v===n[i]);n[i]=v}
+    if(!seen.has(key(n))){seen.add(key(n));out.push(n)}}
+  return out.map(tt=>base.map((b,i)=>b+tt[i]).join(' '))}
+function buildOpts(q){const w=q.w,t=q.t;
+  if(t==='sm'){const ds=distract(w,3,x=>x.ex&&x.ex.j&&x.ex.j!==w.ex.j);
+    return shuffle([w,...ds]).map(x=>({ok:x.id===w.id,cls:'sent2',html:esc(x.ex.j),after:''}))}
+  if(t==='tn'){return shuffle(toneVariants(w.p).map((v,i)=>({ok:i===0,cls:'pyo',html:pyHTML(v),after:''})))}
+  const ds=distract(w,3,t==='rd'?x=>pyPlain(x.p)!==pyPlain(w.p):t==='ls'?x=>x.p!==w.p:null),hz=(t==='jt'||t==='cz'||t==='rd');
+  return shuffle([w,...ds]).map(x=>({ok:x.id===w.id,cls:hz?'zh':'',html:hz?esc(H(x)):esc(x.ja),
+    after:hz?`<span class="py">${pyHTML(x.p)}</span>　${esc(x.ja)}`:`<span class="zh">${esc(H(x))}</span>　<span class="py">${pyHTML(x.p)}</span>`}))}
+function promptHTML(q){const w=q.w;switch(q.t){
+  case 'tj':return`<div class="big zh">${hzHTML(w)}</div><button class="spk" data-say="${esc(H(w))}">🔊</button><div class="note" style="margin-top:8px">意味は？</div>`;
+  case 'jt':return`<div class="bigja">${esc(w.ja)}</div><div class="note" style="margin-top:8px">中国語は？</div>`;
+  case 'tn':return`<div class="big zh">${esc(H(w))}</div><div style="margin-top:4px">${esc(w.ja)}</div><button class="spk" data-say="${esc(H(w))}">🔊</button><div class="note" style="margin-top:8px">正しい声調は？</div>`;
+  case 'rd':return`<div class="bigpy py">${pyHTML(w.p)}</div><div class="note" style="margin-top:8px">このピンインの漢字は？</div>`;
+  case 'ls':return`<button class="spk" data-say="${esc(H(w))}" style="font-size:20px;padding:14px 26px">🔊 聞く</button><div class="note" style="margin-top:10px">聞こえた単語の意味は？</div>`;
+  case 'cz':return`<div class="sent zh">${exZh(w.ex,'blank')}</div><div class="note" style="margin-top:8px">${esc(w.ex.j)}</div>`;
+  case 'sm':return`<div class="sent zh">${exZh(w.ex)}</div><button class="spk" data-say="${esc(plain(T(w.ex)))}">🔊</button><div class="note" style="margin-top:8px">この文の意味は？</div>`;
+}}
+function wordInfo(w){return`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><span class="zh" style="font-size:30px;font-weight:500">${hzHTML(w)}</span>　<span class="py" style="font-size:18px">${pyHTML(w.p)}</span><div>${esc(w.ja)}</div></div><button class="ib" data-say="${esc(H(w))}">🔊</button></div>`}
+function renderQuiz(){
+  const A=$('#quizArea');
+  if(quiz.i>=quiz.qs.length){
+    {const r=quiz.score/quiz.qs.length;palSay('q',r===1?['满分！','滿分！','mǎnfēn','満点！天才じゃない？']:r>=.8?['很棒！','很棒！','hěn bàng','すごくよくできたね！']:r>=.5?['还不错','還不錯','hái búcuò','いい感じ！間違えたのはカードで復習しよう']:['下次加油！','下次加油！','xià cì jiāyóu','むー、次はもっといけるよ！一緒に復習しよう'],r>=.5?'hop':'sad',r===1?'surprise':r>=.8?'happy':r>=.5?'wink':'pout')}
+    A.innerHTML=`<div class="box empty"><div style="font-size:44px;font-weight:700">${quiz.score} / ${quiz.qs.length}</div>
+    ${quiz.miss.length?`<p class="note">間違えた単語（カードの復習に追加済み）</p><ul class="wl" style="text-align:left">${quiz.miss.map(w=>`<li><span class="t zh">${esc(H(w))}</span><span class="m">${esc(w.ja)}<small class="py">${pyHTML(w.p)}</small></span><button class="ib" data-say="${esc(H(w))}">🔊</button></li>`).join('')}</ul>`:'<p>全問正解！</p>'}
+    <div style="height:12px"></div><button class="btn" id="again">同じ設定でもう一度</button><div style="height:8px"></div><button class="btn ghost" id="toSet">設定を変える</button></div>`;
+    $('#again').onclick=startQuiz;$('#toSet').onclick=()=>{quiz=null;quizSetup()};return;
+  }
+  const q=quiz.qs[quiz.i],w=q.w,done=quiz.ans!==null,first=!q.opts;
+  if(first)q.opts=buildOpts(q);
+  A.innerHTML=`<div class="bar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
+  <div class="box qq"><div class="note">${quiz.i+1} / ${quiz.qs.length}　${QT[q.t]}</div>${promptHTML(q)}</div>
+  <div class="opts" id="opts">${q.opts.map((o,k)=>{let c=o.cls;if(done){if(o.ok)c+=' ok';else if(k===quiz.ans)c+=' ng'}
+    return`<button class="opt ${c}" data-k="${k}">${o.html}${done&&o.after?`<span class="r">${o.after}</span>`:''}</button>`}).join('')}</div>
+  ${done?`<div class="box" style="margin-top:12px">${wordInfo(w)}${w.ex?exBlock(w.ex):''}</div><button class="btn full" id="nextQ">次へ</button>`:''}`;
+  if(first&&q.t==='ls'&&zhVoice)speak(H(w));
+  $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||quiz.ans!==null)return;quiz.ans=+b.dataset.k;
+    const ok=q.opts[quiz.ans].ok;
+    if(ok){quiz.score++;quiz.streak++;if(!P(w.id))rate(w,2);const m=[3,5,10,20].includes(quiz.streak);palSay('q',m?streakLine(quiz.streak):pick(PL.ok),'hop',m?'surprise':'happy')}
+    else{quiz.streak=0;quiz.miss.push(w);rate(w,0);palSay('q',pick(PL.ng),'sad','cry')}
+    renderQuiz();if(zhVoice&&q.t!=='ls')speak(H(w))};
+  if($('#nextQ'))$('#nextQ').onclick=()=>{quiz.i++;quiz.ans=null;renderQuiz();window.scrollTo(0,0)};
+}
+
+// ===== LIST =====
+function renderList(){
+  const sel=$('#listCat'),cur=sel.value;
+  sel.innerHTML='<option value="">すべてのカテゴリ</option>'+CATS().map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  const raw=$('#q').value.trim(),q=raw.toLowerCase(),qp=raw?pyPlain(normPy(raw)):'',c=sel.value;
+  const ws=ALL().filter(w=>(!c||w.cat===c)&&(!q||(w.s+w.t+w.ja).toLowerCase().includes(q)||(qp&&pyPlain(w.p).includes(qp))));
+  $('#wl').innerHTML=ws.length?ws.map(w=>{const b=(P(w.id)||{box:-1}).box;
+    return`<li><span class="t zh">${hzHTML(w)}</span><span class="m">${esc(w.ja)}<small class="py">${pyHTML(w.p)}</small>${w.ex?`<small class="zh exl" data-say="${esc(plain(T(w.ex)))}">${esc(plain(T(w.ex)))}　<span style="font-family:'Noto Sans JP'">${esc(w.ex.j||'')}</span></small>`:''}</span>
+    <span class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<=b-1||(b>=0&&i===0)?'f':''}"></i>`).join('')}</span>
+    <button class="ib" data-say="${esc(H(w))}">🔊</button>${w.cat==='マイ単語'?`<button class="ib" data-del="${esc(w.id)}">✕</button>`:''}</li>`}).join(''):'<li class="empty">該当なし</li>';
+}
+$('#q').oninput=renderList;$('#listCat').onchange=renderList;
+$('#wl').onclick=e=>{const d=e.target.closest('[data-del]');if(d){if(d.dataset.c){S.mine=S.mine.filter(w=>w.id!==d.dataset.del);delete S.prog[d.dataset.del];save();renderList();toast('削除しました')}else{d.dataset.c=1;d.textContent='削除?';setTimeout(()=>{if(d.isConnected){delete d.dataset.c;d.textContent='✕'}},2500)}}};
+
+// ===== MINE =====
+function addWord(s,t,p,ja,es,ej){s=(s||'').trim();t=(t||'').trim()||s;ja=(ja||'').trim();p=normPy(p||'');if(!s||!ja)return false;
+  if(ALL().some(w=>w.s===s&&w.ja===ja))return false;
+  let ex=null;es=(es||'').trim();if(es){if(!es.includes('[')&&es.includes(s))es=es.replace(s,'['+s+']');ex={s:es,t:es,p:'',j:(ej||'').trim()}}
+  S.mine.push({id:'m:'+s+':'+ja+':'+now(),s,t,p,ja,ex});return true}
+$('#addBtn').onclick=()=>{if(addWord($('#aS').value,$('#aT').value,$('#aP').value,$('#aJ').value,$('#aEs').value,$('#aEj').value)){save();['#aS','#aT','#aP','#aJ','#aEs','#aEj'].forEach(s=>$(s).value='');toast('追加しました');sess=null;quiz=null}else toast('簡体字と意味を入力してください（重複不可）')};
+$('#bulkBtn').onclick=()=>{let n=0;$('#bulk').value.split('\n').forEach(l=>{const p=l.split(/[,，\t]/);if(p.length>=4&&addWord(p[0],p[1],p[2],p.slice(3).join(',')))n++});save();$('#bulk').value='';toast(n+'語追加しました');sess=null;quiz=null};
+$('#expBtn').onclick=async()=>{const s=JSON.stringify(S);$('#bk').value=s;try{await navigator.clipboard.writeText(s);toast('コピーしました')}catch(e){$('#bk').select();toast('テキストを選択してコピーしてください')}};
+$('#impBtn').onclick=()=>{try{const v=JSON.parse($('#bk').value);if(!v.prog)throw 0;S=Object.assign(S,v);save();toast('復元しました');sess=null;quiz=null;renderHome()}catch(e){toast('データが正しくありません')}};
+$('#resetBtn').onclick=function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='本当にリセット？（もう一度押す）';setTimeout(()=>{delete this.dataset.c;this.textContent='進捗をリセット'},3000);return}S.prog={};save();delete this.dataset.c;this.textContent='進捗をリセット';toast('リセットしました');sess=null;quiz=null};
+
+renderHome();
+</script>
+<script>try{localStorage.setItem('zhLastApp','vocab.html')}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
