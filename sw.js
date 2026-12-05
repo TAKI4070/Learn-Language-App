@@ -1,5 +1,5 @@
 // 中国語トレーナー サービスワーカー（オフライン対応）
-const CACHE='zh-trainer-v1',FONTS='zh-trainer-fonts';
+const CACHE='zh-trainer-v2',FONTS='zh-trainer-fonts';
 const ASSETS=['./','./index.html','./vocab.html','./grammar.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==FONTS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
